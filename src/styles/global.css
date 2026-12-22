@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
 @font-face {
@@ -25,8 +24,8 @@
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-display: "Outfit Variable", system-ui, sans-serif;
 
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
+  --color-border: var(--border);
+  --color-link: var(--link);
   --color-ring: hsl(var(--ring));
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -50,67 +49,59 @@
   --radius-sm: calc(var(--radius) - 4px);
 }
 
+@theme {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 210 11.1% 3.53%;
+    --foreground: 240 6% 6%;
 
     --card: 0 0% 100%;
-    --card-foreground: 210 11.1% 3.53%;
+    --card-foreground: var(--foreground);
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 210 11.1% 3.53%;
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
 
-    --primary: 0 0% 9%;
+    --primary: 240 6% 10%;
     --primary-foreground: 0 0% 98%;
 
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
+    --secondary: var(--muted);
+    --secondary-foreground: var(--foreground);
 
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 43%;
 
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
+    --accent: var(--muted);
+    --accent-foreground: var(--foreground);
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
+    --border: hsl(var(--foreground) / 0.08);
+    --ring: 240 6% 6%;
+    --link: #1d4ed8;
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
   }
 
   .dark {
-    --background: 210 11.1% 3.53%;
-    --foreground: 0 0% 98%;
+    --background: 240 2.4% 8%;
+    --foreground: 0 0% 92.9%;
 
-    --card: 210 11.1% 3.53%;
-    --card-foreground: 0 0% 98%;
+    --card: 240 3.8% 10.2%;
 
-    --popover: 210 11.1% 3.53%;
-    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 92.9%;
+    --primary-foreground: 240 2.4% 8%;
 
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
+    --muted: 240 2.8% 14.1%;
+    --muted-foreground: 240 4% 64%;
 
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
+    --ring: 240 5% 84%;
+    --link: #93c5fd;
   }
 }
 
@@ -123,24 +114,25 @@
     font-family: var(--font-sans);
     font-weight: 400;
   }
-
-  /* Ensure Inter Regular is the default for all text */
-  p,
-  span,
-  div,
-  li,
-  td,
-  th,
-  label,
-  input,
-  textarea,
-  select {
-    font-weight: 400;
+  h1,
+  h2,
+  .prose h3 {
+    font-family: var(--font-display);
   }
-}
-
-h3 code {
-  @apply !text-lg md:!text-xl;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  section {
+    scroll-margin-top: 24px;
+  }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
 }
 
 pre {
@@ -152,16 +144,8 @@ pre [data-line] {
 }
 
 /* Add padding for plain code blocks without syntax highlighting */
-pre code:not([data-line-numbers]) {
+pre code:not(:has([data-line])) {
   @apply block px-4;
-}
-
-code {
-  @apply text-sm !leading-loose md:text-base;
-}
-
-pre > code {
-  counter-reset: line;
 }
 
 code[data-theme*=" "],
@@ -176,16 +160,6 @@ code[data-theme*=" "] span {
   background-color: var(--shiki-dark-bg);
 }
 
-code[data-line-numbers] {
-  counter-reset: line;
-}
-
-code[data-line-numbers] > [data-line]::before {
-  counter-increment: line;
-  content: counter(line);
-  @apply mr-4 inline-block w-4 text-right text-gray-500;
-}
-
 code {
   counter-reset: line;
 }
@@ -193,21 +167,11 @@ code {
 code > [data-line]::before {
   counter-increment: line;
   content: counter(line);
-
-  /* Other styling */
   display: inline-block;
-  width: 1rem;
-  margin-right: 2rem;
+  width: 2ch;
+  margin-right: 1.5rem;
   text-align: right;
-  color: gray;
-}
-
-code[data-line-numbers-max-digits="2"] > [data-line]::before {
-  width: 2rem;
-}
-
-code[data-line-numbers-max-digits="3"] > [data-line]::before {
-  width: 3rem;
+  color: hsl(var(--muted-foreground));
 }
 
 /* Smooth scrolling for anchor links */
@@ -217,34 +181,6 @@ code[data-line-numbers-max-digits="3"] > [data-line]::before {
   }
 }
 
-/* Prevent headings from being hidden behind fixed navbar */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  scroll-margin-top: 80px; /* Adjust if your navbar is taller/shorter */
-}
-
-.prose pre {
-  background: hsl(var(--muted));
-  color: hsl(var(--foreground));
-}
-.text-link {
-  color: #1d4ed8;
-}
-.dark .text-link {
-  color: #93c5fd;
-}
-a:focus-visible,
-button:focus-visible {
-  outline: 2px solid hsl(var(--ring));
-  outline-offset: 4px;
-}
-section {
-  scroll-margin-top: 24px;
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -255,9 +191,36 @@ section {
   }
 }
 
+/* Unlayered, so these tokens also win over the typography plugin's defaults. */
 .prose {
   min-width: 0;
   overflow-wrap: anywhere;
+  --tw-prose-body: hsl(var(--foreground) / 0.85);
+  --tw-prose-headings: hsl(var(--foreground));
+  --tw-prose-lead: hsl(var(--muted-foreground));
+  --tw-prose-links: var(--link);
+  --tw-prose-bold: hsl(var(--foreground));
+  --tw-prose-counters: hsl(var(--muted-foreground));
+  --tw-prose-bullets: hsl(var(--muted-foreground));
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: hsl(var(--foreground));
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-captions: hsl(var(--muted-foreground));
+  --tw-prose-kbd: hsl(var(--foreground));
+  --tw-prose-code: hsl(var(--foreground));
+  --tw-prose-pre-code: hsl(var(--foreground));
+  --tw-prose-pre-bg: hsl(var(--muted));
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+}
+.prose code::before,
+.prose code::after {
+  content: none;
+}
+.prose :not(pre) > code {
+  font-size: 0.875em;
+  font-weight: 500;
+  line-height: inherit;
 }
 .prose pre {
   max-width: 100%;
@@ -276,12 +239,13 @@ section {
 }
 @media (prefers-reduced-motion: no-preference) {
   .blur-fade {
-    animation: portfolio-reveal var(--reveal-duration, 0.24s)
-      cubic-bezier(0.23, 1, 0.32, 1) var(--reveal-delay, 0s) backwards;
+    animation: portfolio-reveal 0.24s var(--ease-out) var(--reveal-delay, 0.08s)
+      backwards;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+/* Print never hides a section that has not been scrolled into view. */
+@media screen and (prefers-reduced-motion: no-preference) {
   .blur-fade[data-reveal="pending"] {
     animation: none;
     opacity: 0;
@@ -293,7 +257,7 @@ section {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition:
-    transform 120ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 120ms var(--ease-out),
     background-color 160ms ease,
     color 160ms ease,
     border-color 160ms ease;
@@ -312,7 +276,7 @@ section {
 
 .tooltip-content {
   transform-origin: var(--radix-tooltip-content-transform-origin);
-  animation: tooltip-enter 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  animation: tooltip-enter 150ms var(--ease-out);
 }
 .tooltip-content[data-state="instant-open"],
 .tooltip-content[data-state="closed"] {
@@ -327,20 +291,4 @@ section {
     opacity: 1;
     transform: scale(1);
   }
-}
-
-.portfolio-home h2 {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-.portfolio-home #about .prose {
-  line-height: 1.75;
-}
-.portfolio-home #about h2 {
-  margin-bottom: 0.75rem;
-}
-.portfolio-home #work > div,
-.portfolio-home #education > div {
-  row-gap: 1.25rem;
 }

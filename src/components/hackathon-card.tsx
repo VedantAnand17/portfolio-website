@@ -1,4 +1,5 @@
-import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface Props {
   title: string;
@@ -6,6 +7,7 @@ interface Props {
   dates: string;
   location: string;
   image?: string;
+  logoLightBg?: boolean;
   links?: readonly {
     icon: React.ReactNode;
     title: string;
@@ -19,57 +21,63 @@ export function HackathonCard({
   dates,
   location,
   image,
+  logoLightBg,
   links,
 }: Props) {
   return (
-    <li className="relative ml-10 py-4">
-      <div className="absolute top-2 -left-16 flex items-center justify-center rounded-full bg-white">
-        <span className="relative m-auto flex size-12 shrink-0 overflow-hidden rounded-full border">
-          <img
-            src={image}
-            alt={`${title} hackathon logo and branding`}
-            className="object-cover object-center"
-            width={48}
-            height={48}
-            loading="lazy"
-          />
-        </span>
+    <li className="group relative pl-16">
+      <div
+        className={cn(
+          "bg-background absolute top-2 left-0 size-12 overflow-hidden rounded-full border",
+          logoLightBg && "dark:bg-white/95"
+        )}
+      >
+        <img
+          src={image}
+          alt={`${title} hackathon logo and branding`}
+          className="size-full object-cover object-center"
+          width={48}
+          height={48}
+          loading="lazy"
+        />
       </div>
-      <div className="flex flex-1 flex-col justify-start gap-1">
-        {dates && (
-          <time className="text-muted-foreground text-xs">{dates}</time>
-        )}
-        <h3 className="leading-none font-semibold">{title}</h3>
-        {location && (
-          <p className="text-muted-foreground text-sm">{location}</p>
-        )}
-        {description && (
-          <span className="prose dark:prose-invert text-muted-foreground text-sm">
-            {description}
-          </span>
-        )}
-      </div>
-      {links && links.length > 0 && (
-        <div className="mt-2 flex flex-row flex-wrap items-start gap-2">
-          {links?.map((link, idx) => (
-            <a
-              href={link.href}
-              key={idx}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Badge
-                key={idx}
-                title={link.title}
-                className="flex min-h-11 gap-2 px-3 text-sm"
+      <div className="border-t border-dashed py-4 group-first:border-t-0">
+        <div className="flex flex-col gap-1">
+          {dates && (
+            <time className="text-muted-foreground text-xs tabular-nums">
+              {dates}
+            </time>
+          )}
+          <h3 className="leading-snug font-semibold">{title}</h3>
+          {location && (
+            <p className="text-muted-foreground text-sm">{location}</p>
+          )}
+          {description && (
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              {description}
+            </p>
+          )}
+        </div>
+        {links && links.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {links.map((link) => (
+              <a
+                href={link.href}
+                key={link.href}
+                className={buttonVariants({
+                  variant: "secondary",
+                  className: "min-h-11 gap-2 px-3",
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 <span aria-hidden="true">{link.icon}</span>
                 {link.title}
-              </Badge>
-            </a>
-          ))}
-        </div>
-      )}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
     </li>
   );
 }

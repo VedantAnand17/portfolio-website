@@ -3,14 +3,44 @@ import path from "node:path";
 
 import type { Element, Root } from "hast";
 import { rehypePrettyCode } from "rehype-pretty-code";
+import type { Theme } from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import rehypeStringify from "rehype-stringify";
 import remarkParse from "remark-parse";
 import remarkRehype from "remark-rehype";
+import { bundledThemes } from "shiki";
 import { unified } from "unified";
 import { parse } from "yaml";
 
 const maxFilenameBytes = 255;
+
+// Min themes, with the colors below 4.5:1 on the code background replaced.
+const [minLight, minDark] = await Promise.all([
+  bundledThemes["min-light"](),
+  bundledThemes["min-dark"](),
+]);
+const codeThemes: Record<"dark" | "light", Theme> = {
+  light: {
+    ...minLight.default,
+    colorReplacements: {
+      "#1976d2": "#1565c0",
+      "#22863a": "#1b7332",
+      "#c2c3c5": "#6b6d72",
+      "#cd9731": "#7a5a12",
+      "#ff9800": "#8f5300",
+    },
+  } as Theme,
+  dark: {
+    ...minDark.default,
+    colorReplacements: {
+      "#1976d2": "#4a9be6",
+      "#316bcd": "#6c9be8",
+      "#6b737c": "#8b949e",
+      "#800080": "#d07ad0",
+      "#cd3131": "#f26d6d",
+    },
+  } as Theme,
+};
 
 function visitArticleImages(node: Root | Element) {
   if (
@@ -51,10 +81,7 @@ export async function markdownToHTML(markdown: string) {
     .use(articleImages)
     .use(rehypePrettyCode, {
       // https://rehype-pretty.pages.dev/#usage
-      theme: {
-        dark: "min-dark",
-        light: "min-light",
-      },
+      theme: codeThemes,
       keepBackground: false,
     })
     .use(rehypeStringify)

@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { Icons } from "@/components/icons";
 import { useTheme } from "@/lib/theme";
+import { formatDate } from "@/lib/utils";
 
 interface Post {
   id: string;
   url: string;
   date: string;
+  title: string;
 }
 interface Widgets {
   createTweet: (
@@ -103,61 +106,46 @@ export function XPosts({
       {posts.map((post, index) => (
         <li
           key={post.id}
-          className={`bg-card min-w-0 rounded-xl ${loaded.has(post.id) ? "" : "border p-4 transition-shadow duration-300 hover:shadow-lg"}`}
+          className={`min-w-0 rounded-xl ${loaded.has(post.id) ? "" : "bg-card border"}`}
         >
-          <div
-            hidden={loaded.has(post.id)}
-            className="mb-3 flex items-center gap-3"
-          >
-            <img
-              src={avatar}
-              alt=""
-              width={40}
-              height={40}
-              loading="lazy"
-              className="size-10 rounded-full"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">{name}</p>
-              <p className="text-muted-foreground text-xs">@vedantsx</p>
+          <div hidden={loaded.has(post.id)} className="p-4">
+            <div className="mb-3 flex items-center gap-3">
+              <img
+                src={avatar}
+                alt=""
+                width={40}
+                height={40}
+                loading="lazy"
+                className="size-10 rounded-full"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">{name}</p>
+                <p className="text-muted-foreground text-xs">@vedantsx</p>
+              </div>
+              <Icons.x className="text-muted-foreground size-4" />
             </div>
-            <span aria-hidden="true" className="text-lg">
-              𝕏
-            </span>
+            <p className="text-muted-foreground text-sm">{post.title}</p>
+            <time
+              dateTime={post.date}
+              className="text-muted-foreground mt-2 block text-xs tabular-nums"
+            >
+              {formatDate(post.date)}
+            </time>
+            <a
+              href={post.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link mt-2 inline-flex min-h-11 cursor-pointer items-center text-sm underline underline-offset-4"
+            >
+              Read post on X
+            </a>
           </div>
           <div
             ref={(element) => {
               targets.current[index] = element;
             }}
-            className="min-w-0 [&_iframe]:max-w-full"
+            className="min-w-0 [&_iframe]:max-w-full [&_iframe]:[color-scheme:normal]"
           />
-          <p
-            hidden={loaded.has(post.id)}
-            className="text-muted-foreground text-sm"
-          >
-            Learning Journey
-          </p>
-          <time
-            hidden={loaded.has(post.id)}
-            dateTime={post.date}
-            className="text-muted-foreground mt-2 block text-xs"
-          >
-            {new Intl.DateTimeFormat("en-GB", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-              timeZone: "UTC",
-            }).format(new Date(post.date))}
-          </time>
-          <a
-            hidden={loaded.has(post.id)}
-            href={post.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-link mt-2 inline-flex min-h-11 cursor-pointer items-center text-sm underline underline-offset-4"
-          >
-            Read post on X
-          </a>
         </li>
       ))}
     </ul>

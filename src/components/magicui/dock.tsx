@@ -12,7 +12,7 @@ export function Dock({
   return (
     <div
       className={cn(
-        "flex items-center gap-1 rounded-full border p-2",
+        "flex items-center gap-1 rounded-2xl border p-1.5",
         className
       )}
     >

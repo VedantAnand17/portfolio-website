@@ -16,13 +16,12 @@ const posts = allPosts.sort(
   description="Technical articles by Vedant Anand on x402, AI agent payments, Uniswap, and DeFi."
 >
   <main id="main-content" tabindex="-1" class="space-y-6">
-    <h1 class="text-3xl font-bold">Blog</h1>
+    <h1 class="text-3xl font-medium tracking-[-0.01em] sm:text-4xl">Blog</h1>
     <p class="text-muted-foreground">
       Technical articles on x402, AI agent payments, Uniswap, and DeFi by{" "}
       <a href="/about" class="text-link underline underline-offset-4">
         Vedant Anand
       </a>
-      .
     </p>
     {posts.length === 0 ? (
       <p>
@@ -36,13 +35,13 @@ const posts = allPosts.sort(
         {posts.map((post) => (
           <li>
             <a
-              class="hover:bg-muted block space-y-2 rounded-lg py-5"
+              class="hover:bg-muted -mx-4 block space-y-2 rounded-lg px-4 py-5"
               href={postPath(post.slug)}
             >
-              <h2 class="text-lg font-semibold [overflow-wrap:anywhere]">
+              <h2 class="text-lg font-medium [overflow-wrap:anywhere]">
                 {post.metadata.title}
               </h2>
-              <p class="text-muted-foreground text-sm">
+              <p class="text-muted-foreground text-sm tabular-nums">
                 <time datetime={post.metadata.publishedAt}>
                   {formatDate(post.metadata.publishedAt)}
                 </time>{" "}

@@ -18,13 +18,13 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
             href="/"
             className="hover:text-foreground flex items-center transition-colors"
           >
-            <HomeIcon className="mr-1 h-4 w-4" />
+            <HomeIcon className="mr-2 size-4" strokeWidth={1.5} />
             Home
           </a>
         </li>
         {items.map((item, index) => (
           <li key={index} className="flex items-center space-x-2">
-            <ChevronRightIcon className="h-4 w-4" />
+            <ChevronRightIcon className="size-4 shrink-0" strokeWidth={1.5} />
             {item.href ? (
               <a
                 href={item.href}

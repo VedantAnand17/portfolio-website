@@ -10,7 +10,7 @@ test("homepage identifies Vedant Anand and connects visitors to his biography", 
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Hi, I'm Vedant Anand 👋"
+    "Hi, I'm Vedant Anand"
   );
   await expect(page).toHaveTitle(
     "Vedant Anand | x402 Maintainer & Agentic Commerce Builder"

@@ -6,7 +6,7 @@ test("intro actions have distinct surfaces and comfortable touch targets", async
   await page.goto("/");
   const hero = page.locator("#hero");
   await expect(hero.getByRole("heading", { level: 1 })).toHaveText(
-    "Hi, I'm Vedant Anand 👋"
+    "Hi, I'm Vedant Anand"
   );
   const work = hero.getByRole("link", { name: "View work", exact: true });
   const email = hero.getByRole("link", { name: "Email me", exact: true });
@@ -198,4 +198,85 @@ test("keyboard disclosure reveals readable experience immediately", async ({
   expect(state.animations).toBe(0);
   await page.keyboard.press("Space");
   await expect(details).toHaveAttribute("aria-expanded", "false");
+});
+
+test("printing and scrolling back up never leave blank sections", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const pending = page.locator('.blur-fade[data-reveal="pending"]');
+  await expect(pending.first()).toBeAttached();
+  await page.emulateMedia({ media: "print" });
+  await expect(pending.first()).toHaveCSS("opacity", "1");
+  await page.emulateMedia({ media: "screen" });
+
+  // A reload restores a scrolled position, leaving content above the fold.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.reload();
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(0);
+  await expect(page.locator("#about .blur-fade[data-reveal]")).toHaveCount(0);
+});
+
+test("article code keeps readable colors and no literal backticks", async ({
+  page,
+}) => {
+  await page.goto("/blog/uniswap-guide");
+  const inline = page.locator("article p code").first();
+  expect(
+    await inline.evaluate(
+      (element) => getComputedStyle(element, "::before").content
+    )
+  ).toBe("none");
+  const worstRatio = () =>
+    page.locator("article pre").evaluate((pre) => {
+      // Browser callbacks are serialized; keep this helper in the browser context.
+      // oxlint-disable-next-line unicorn/consistent-function-scoping
+      function luminance(rgb: string) {
+        const [r, g, b] = (rgb.match(/\d+/g) ?? []).map((value) => {
+          const c = Number(value) / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return r * 0.2126 + g * 0.7152 + b * 0.0722;
+      }
+      const background = luminance(getComputedStyle(pre).backgroundColor);
+      const colors = [...pre.querySelectorAll("span[style]")].map(
+        (span) => getComputedStyle(span).color
+      );
+      const line = pre.querySelector("[data-line]") as Element;
+      colors.push(getComputedStyle(line, "::before").color);
+      return Math.min(
+        ...colors.map((color) => {
+          const foreground = luminance(color);
+          return (
+            (Math.max(foreground, background) + 0.05) /
+            (Math.min(foreground, background) + 0.05)
+          );
+        })
+      );
+    });
+  expect(await worstRatio()).toBeGreaterThanOrEqual(4.5);
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect.poll(worstRatio).toBeGreaterThanOrEqual(4.5);
+});
+
+test("keyboard focus on a project preview outlines its card", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const preview = page.getByRole("link", {
+    name: "View AgentPay",
+    exact: true,
+  });
+  await preview.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(preview).toBeFocused();
+  // The ring sits outside the card so it never lands on the dark screenshot.
+  const card = preview.locator("..");
+  await expect(card).not.toHaveCSS("outline-style", "none");
+  await expect(card).not.toHaveCSS("outline-width", "0px");
+  await expect(card).toHaveCSS("outline-offset", "2px");
 });

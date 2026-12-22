@@ -12,8 +12,7 @@ if (!preference.matches && window.IntersectionObserver) {
     { threshold: 0.05 }
   );
   for (const element of document.querySelectorAll<HTMLElement>(".blur-fade")) {
-    const bounds = element.getBoundingClientRect();
-    if (bounds.top >= innerHeight || bounds.bottom <= 0) {
+    if (element.getBoundingClientRect().top >= innerHeight) {
       element.dataset.reveal = "pending";
       observer.observe(element);
     }

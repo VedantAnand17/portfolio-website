@@ -35,7 +35,7 @@ test("home content works without JavaScript and fits a narrow screen", async ({
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Hi, I'm Vedant Anand 👋"
+    "Hi, I'm Vedant Anand"
   );
   await expect(
     page.getByText("Available for contract and part-time work.", {
@@ -46,7 +46,7 @@ test("home content works without JavaScript and fits a narrow screen", async ({
     page.getByRole("link", { name: "Email me", exact: true })
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Get in Touch", exact: true })
+    page.getByRole("heading", { name: "Get in touch", exact: true })
   ).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Main navigation" })
@@ -102,10 +102,14 @@ test("work experience badges are visible in rendered output", async ({
 }) => {
   await page.goto("/");
   const work = page.locator("#work");
-  await expect(work.getByText("Mentor", { exact: true })).toHaveCount(2);
+  // Each role is named once: no badge repeats the subtitle beside it.
+  await expect(work.getByText("Mentor", { exact: true })).toHaveCount(1);
+  await expect(work.getByText("Co-Founder", { exact: true })).toHaveCount(1);
+  await expect(
+    work.getByText("Founder & Engineer", { exact: true })
+  ).toHaveCount(1);
   await expect(work.getByText("x402", { exact: true })).toHaveCount(1);
   await expect(work.getByText("DeFi", { exact: true })).toHaveCount(1);
-  await expect(work.getByText("Founder", { exact: true })).toHaveCount(1);
 });
 
 test("project actions are readable touch targets with project-specific names", async ({
@@ -159,7 +163,8 @@ test("project summaries stay compact and keep all contribution links", async ({
   await page.goto("/");
   const projects = page.locator("#projects");
   const cards = projects.locator(".border").filter({ has: page.locator("h3") });
-  const summaries = await cards.locator(".prose").allTextContents();
+  const summaries = await cards.locator("h3 + p + div").allTextContents();
+  expect(summaries).toHaveLength(5);
   for (const summary of summaries) {
     expect(summary.trim().split(/\s+/).length).toBeLessThanOrEqual(35);
   }
@@ -174,22 +179,36 @@ test("project summaries stay compact and keep all contribution links", async ({
       );
     })
   );
+  // Lazy screenshots must be decoded before card geometry is meaningful.
+  const screenshots = await projects.locator("img").all();
+  await Promise.all(
+    screenshots.map(async (image) => {
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate((element: HTMLImageElement) => element.decode());
+    })
+  );
+  // The featured first card spans the grid; the next two form the first row.
   const firstRow = await cards.evaluateAll((elements) =>
-    elements.slice(0, 2).map((card) => card.getBoundingClientRect().height)
+    elements.slice(1, 3).map((card) => card.getBoundingClientRect().height)
   );
   for (const height of firstRow) {
     expect(height).toBeLessThan(560);
   }
-  const dates = await cards.evaluateAll((elements) =>
-    elements.slice(0, 2).map((card) => {
-      const date = card.querySelector("h3 + p");
-      if (!date) {
-        throw new Error("Project date is missing");
-      }
-      return date.getBoundingClientRect().top;
-    })
-  );
-  expect(Math.abs(dates[0] - dates[1])).toBeLessThan(1);
+  // Polling lets the scroll reveal settle before the row is compared.
+  await expect
+    .poll(() =>
+      cards.evaluateAll((elements) => {
+        const [left, right] = elements.slice(1, 3).map((card) => {
+          const date = card.querySelector("h3 + p");
+          if (!date) {
+            throw new Error("Project date is missing");
+          }
+          return date.getBoundingClientRect().top;
+        });
+        return Math.abs(left - right);
+      })
+    )
+    .toBeLessThan(1);
 });
 
 test("blog pages have summaries, one main title, and valid social images", async ({
@@ -522,7 +541,7 @@ test("original greeting and section hierarchy retain the portfolio character", a
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Hi, I'm Vedant Anand 👋"
+    "Hi, I'm Vedant Anand"
   );
   await expect(
     page.getByRole("heading", {
@@ -534,7 +553,7 @@ test("original greeting and section hierarchy retain the portfolio character", a
     page.getByRole("heading", { name: "I like building things", exact: true })
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Get in Touch", exact: true })
+    page.getByRole("heading", { name: "Get in touch", exact: true })
   ).toBeVisible();
 });
 
@@ -570,7 +589,7 @@ test("navigation stays steady and preserves the native cursor", async ({
   ).toBeLessThanOrEqual(375);
 });
 
-test("experience rows stay compact and project cards respond to hover", async ({
+test("experience rows stay compact and project cards do not pose as links", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -585,11 +604,8 @@ test("experience rows stay compact and project cards respond to hover", async ({
     .locator("#projects")
     .getByRole("heading", { name: "AgentPay", exact: true })
     .locator("xpath=../../..");
-  const before = await card.evaluate((el) => getComputedStyle(el).boxShadow);
   await card.hover();
-  await expect
-    .poll(() => card.evaluate((el) => getComputedStyle(el).boxShadow))
-    .not.toBe(before);
+  await expect(card).toHaveCSS("box-shadow", "none");
 });
 
 test("selected X posts keep rich cards and readable fallbacks when widgets are blocked", async ({
@@ -605,6 +621,9 @@ test("selected X posts keep rich cards and readable fallbacks when widgets are b
   await expect(
     posts.getByRole("link", { name: "Read post on X", exact: true })
   ).toHaveCount(5);
+  await expect(
+    posts.getByText("Won at ETHGlobal Mumbai", { exact: true })
+  ).toBeVisible();
   await expect(
     posts.getByText("8 November 2026", { exact: true })
   ).toBeVisible();
@@ -632,7 +651,7 @@ test("section reveals run when the visitor scrolls into view", async ({
     name: "Agentic payments, x402 and DeFi work",
     exact: true,
   });
-  const reveal = heading.locator("xpath=../../..");
+  const reveal = heading.locator("xpath=..");
   await expect
     .poll(() =>
       reveal.evaluate((element) => Number(getComputedStyle(element).opacity))
@@ -646,7 +665,7 @@ test("section reveals run when the visitor scrolls into view", async ({
     .toBe(1);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const contact = page
-    .getByRole("heading", { name: "Get in Touch", exact: true })
+    .getByRole("heading", { name: "Get in touch", exact: true })
     .locator("xpath=..");
   expect(
     await contact.evaluate((element) =>

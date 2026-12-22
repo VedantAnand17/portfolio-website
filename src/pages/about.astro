@@ -31,16 +31,19 @@ const contributions = DATA.projects.find(
         fetchpriority="high"
         class="rounded-full border"
       />
-      <h1 class="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h1 class="text-3xl font-medium tracking-[-0.01em] sm:text-4xl">
         {DATA.name}
       </h1>
-      <p class="text-muted-foreground leading-relaxed">{PROFILE.description}</p>
+      <p class="text-muted-foreground leading-relaxed">
+        I'm an x402 contributor and maintainer, co-founder of Bags, an agentic
+        commerce builder, and a Google Summer of Code 2026 mentor for OWASP BLT.
+      </p>
       <p class="text-muted-foreground text-sm">
-        Also known as Vedant, VedantAnand17 on GitHub, and @vedantsx on X. Based
-        in {DATA.location}. My portfolio is also available at v3dant.com.
+        I also go by Vedant, VedantAnand17 on GitHub, and @vedantsx on X. I'm
+        based in {DATA.location}. My portfolio is also available at v3dant.com.
       </p>
     </header>
-    <div class="prose dark:prose-invert max-w-full">
+    <div class="prose prose-headings:font-medium max-w-full">
       <section aria-labelledby="commerce-heading">
         <h2 id="commerce-heading">Building agentic commerce at Bags</h2>
         <p>
@@ -83,10 +86,6 @@ const contributions = DATA.projects.find(
       </section>
       <section aria-labelledby="community-heading">
         <h2 id="community-heading">Community references</h2>
-        <p>
-          These community pages provide another way to connect my name with my
-          open source work:
-        </p>
         <ul>
           {PROFILE.communityReferences.map((reference) => (
             <li>
@@ -106,11 +105,12 @@ const contributions = DATA.projects.find(
           blockchain developer at Mavik Labs.
         </p>
         <p>
-          I also built VeriDoc, a document verification application using
-          zero-knowledge proofs and Solidity. My hackathon work includes winning
-          at ETHGlobal Mumbai 2026 with GTMmaxing.com (Uniswap Foundation and
-          Arc prizes), winning x402 Build Onchain in January 2026, and the ENS
-          track at ETHGlobal HackMoney 2026 with nyx.
+          I'm the Founder &amp; Engineer of VeriDoc, where I'm building a
+          document verification application using zero-knowledge proofs and
+          Solidity. My hackathon work includes winning at ETHGlobal Mumbai 2026
+          with GTMmaxing.com (Uniswap Foundation and Arc prizes), winning x402
+          Build Onchain in January 2026, and the ENS track at ETHGlobal
+          HackMoney 2026 with nyx.
         </p>
         <p>
           <a href="/#projects">Explore my projects</a> or{" "}

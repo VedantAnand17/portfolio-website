@@ -38,7 +38,7 @@ export default function Navbar({ pathname }: { pathname: string }) {
       className="fixed inset-x-3 bottom-4 z-30 mx-auto w-fit max-w-[calc(100%-1.5rem)]"
       style={{ marginBottom: "env(safe-area-inset-bottom)" }}
     >
-      <Dock className="bg-background/90 shadow-lg backdrop-blur-lg">
+      <Dock className="bg-background/90 shadow-[0_8px_24px_rgb(0_0_0/0.06)] backdrop-blur-lg dark:shadow-none">
         {items.map((item) => {
           const active =
             item.href === "/blog"
@@ -63,9 +63,13 @@ export default function Navbar({ pathname }: { pathname: string }) {
                       )
                     }
                     aria-current={current}
-                    className={`pressable inline-flex size-full min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full ${active ? "bg-muted" : "hover:bg-muted"}`}
+                    className={`pressable inline-flex size-full min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg ${active ? "bg-foreground/8 text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
                   >
-                    <item.icon className="size-4" aria-hidden="true" />
+                    <item.icon
+                      className="size-4"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
                   </a>
                 </TooltipTrigger>
                 <TooltipContent>{item.label}</TooltipContent>
@@ -87,7 +91,7 @@ export default function Navbar({ pathname }: { pathname: string }) {
                   aria-label={`Visit ${social.name} profile`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pressable hover:bg-muted flex size-full min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full"
+                  className="pressable text-muted-foreground hover:bg-muted hover:text-foreground flex size-full min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg"
                 >
                   <social.icon className="size-4" aria-hidden="true" />
                 </a>
@@ -100,7 +104,7 @@ export default function Navbar({ pathname }: { pathname: string }) {
         <DockIcon>
           <Tooltip>
             <TooltipTrigger asChild>
-              <ModeToggle className="size-full min-h-11 min-w-11 cursor-pointer rounded-full" />
+              <ModeToggle className="text-muted-foreground hover:text-foreground size-full min-h-11 min-w-11 cursor-pointer rounded-lg" />
             </TooltipTrigger>
             <TooltipContent>Theme</TooltipContent>
           </Tooltip>

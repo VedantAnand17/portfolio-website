@@ -8,23 +8,17 @@ import { DATA } from "@/data/resume";
 <section
   id="hackathons"
   aria-labelledby="hackathons-heading"
-  class="space-y-6 border-t pt-10"
+  class="space-y-4 border-t pt-12"
 >
-  <BlurFade delay={0.52} className="space-y-3">
-    <span class="text-muted-foreground text-xs font-medium tracking-wide">
-      Hackathons
-    </span>
-    <h2
-      id="hackathons-heading"
-      class="font-display text-2xl leading-tight font-semibold tracking-tight sm:text-3xl"
-    >
+  <BlurFade className="space-y-4">
+    <h2 id="hackathons-heading" class="text-2xl font-medium">
       I like building things
     </h2>
     <p class="text-muted-foreground text-sm leading-relaxed">
-      Projects and results from team events.
+      Projects and results from hackathons and team events.
     </p>
   </BlurFade>
-  <ul class="ml-4 divide-y divide-dashed border-l">
+  <ul class="before:bg-border relative before:absolute before:inset-y-4 before:left-6 before:w-px">
     {DATA.hackathons.map((project) => (
       <HackathonCard {...project} />
     ))}
@@ -33,16 +27,10 @@ import { DATA } from "@/data/resume";
 <section
   id="posts"
   aria-labelledby="posts-heading"
-  class="space-y-6 border-t pt-10"
+  class="space-y-4 border-t pt-12"
 >
-  <BlurFade delay={0.6} className="space-y-3">
-    <span class="text-muted-foreground text-xs font-medium tracking-wide">
-      Selected Thoughts
-    </span>
-    <h2
-      id="posts-heading"
-      class="font-display text-2xl leading-tight font-semibold tracking-tight sm:text-3xl"
-    >
+  <BlurFade className="space-y-4">
+    <h2 id="posts-heading" class="text-2xl font-medium">
       From my Twitter
     </h2>
     <p class="text-muted-foreground text-sm leading-relaxed">
@@ -56,6 +44,7 @@ import { DATA } from "@/data/resume";
     posts={DATA.tweets.map((tweet) => ({
       id: tweet.id,
       url: `${DATA.contact.social.X.url}/status/${tweet.id}`,
+      title: tweet.title,
       date: new Date(
         Number(BigInt(tweet.id) / 4_194_304n + 1_288_834_974_657n),
       ).toISOString(),
@@ -65,17 +54,11 @@ import { DATA } from "@/data/resume";
 <section
   id="contact"
   aria-labelledby="contact-heading"
-  class="bg-muted/40 space-y-4 rounded-xl border px-5 py-8 sm:px-8"
+  class="bg-muted/40 space-y-4 rounded-2xl border p-6 sm:p-8"
 >
-  <BlurFade delay={0.68} className="space-y-4">
-    <span class="text-muted-foreground text-xs font-medium tracking-wide">
-      Contact
-    </span>
-    <h2
-      id="contact-heading"
-      class="font-display text-2xl leading-tight font-semibold tracking-tight sm:text-3xl"
-    >
-      Get in Touch
+  <BlurFade>
+    <h2 id="contact-heading" class="text-2xl font-medium">
+      Get in touch
     </h2>
   </BlurFade>
   <p class="text-muted-foreground">
@@ -88,7 +71,7 @@ import { DATA } from "@/data/resume";
   >
     {DATA.contact.email}
   </a>
-  <ul class="flex flex-wrap gap-4">
+  <ul class="flex flex-wrap gap-x-6 gap-y-0">
     {[
       DATA.contact.social.GitHub,
       DATA.contact.social.LinkedIn,

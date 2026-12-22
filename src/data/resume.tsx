@@ -67,12 +67,12 @@ export const DATA = {
         {
           title: "Showcase",
           href: "https://ethglobal.com/showcase/gtmmaxing-com-b61fq",
-          icon: <Icons.globe className="size-3" />,
+          icon: <Icons.globe className="size-4" />,
         },
         {
           title: "Website",
           href: "https://gtmmaxing.com/",
-          icon: <Icons.globe className="size-3" />,
+          icon: <Icons.globe className="size-4" />,
         },
       ],
     },
@@ -87,7 +87,7 @@ export const DATA = {
         {
           title: "Website",
           href: "https://ethglobal.com/showcase/nyx-byzxt",
-          icon: <Icons.globe className="size-3" />,
+          icon: <Icons.globe className="size-4" />,
         },
       ],
     },
@@ -111,7 +111,7 @@ export const DATA = {
     },
     {
       title: "Syrinx (CTF Winner)",
-      dates: "26–27 July 2024",
+      dates: "25–26 July 2024",
       location: "Remote",
       description: "Won the CTF by solving several cybersecurity challenges.",
       image: "/syrinx.webp",
@@ -125,6 +125,7 @@ export const DATA = {
         "Built a web application with TIET college information and study resources.",
       icon: "public",
       image: "/hacko.webp",
+      logoLightBg: true,
       links: [],
     },
     {
@@ -175,11 +176,10 @@ export const DATA = {
         {
           type: "Website",
           href: "https://www.getbags.app/",
-          icon: <Icons.globe className="size-3" />,
+          icon: <Icons.globe className="size-4" />,
         },
       ],
       image: "/baglanding.png",
-      video: "",
     },
     {
       title: "x402 protocol contributions",
@@ -202,29 +202,24 @@ export const DATA = {
           type: "PR #3051 - Unregistered scheme guard",
           label: "PR #3051",
           href: "https://github.com/x402-foundation/x402/pull/3051",
-          icon: <Icons.github className="size-3" />,
         },
         {
           type: "PR #2344 - EIP-2612 permit tests",
           label: "PR #2344",
           href: "https://github.com/x402-foundation/x402/pull/2344",
-          icon: <Icons.github className="size-3" />,
         },
         {
           type: "PR #2278 - ERC-20 gas constants",
           label: "PR #2278",
           href: "https://github.com/x402-foundation/x402/pull/2278",
-          icon: <Icons.github className="size-3" />,
         },
         {
           type: "PR #731 - extensions docs",
           label: "PR #731",
           href: "https://github.com/x402-foundation/x402/pull/731",
-          icon: <Icons.github className="size-3" />,
         },
       ],
       image: "/x402.png",
-      video: "",
     },
     {
       title: "AgentPay",
@@ -248,16 +243,15 @@ export const DATA = {
         {
           type: "Website",
           href: "https://agentpay.vedant-dev.com/",
-          icon: <Icons.globe className="size-3" />,
+          icon: <Icons.globe className="size-4" />,
         },
         {
           type: "Source",
           href: "https://github.com/VedantAnand17/AgentPay/",
-          icon: <Icons.github className="size-3" />,
+          icon: <Icons.github className="size-4" />,
         },
       ],
       image: "/AgentPay.png",
-      video: "",
     },
     {
       title: "Timelock Protocol",
@@ -279,16 +273,15 @@ export const DATA = {
         {
           type: "Website",
           href: "https://timelock.trade",
-          icon: <Icons.globe className="size-3" />,
+          icon: <Icons.globe className="size-4" />,
         },
         {
           type: "Source",
           href: "https://github.com/VedantAnand17/timelock-landing",
-          icon: <Icons.github className="size-3" />,
+          icon: <Icons.github className="size-4" />,
         },
       ],
       image: "/timelock-landing-new.png",
-      video: "",
     },
     {
       title: "VeriDoc",
@@ -296,7 +289,7 @@ export const DATA = {
       dates: "May 2025 – Present",
       active: true,
       description:
-        "Role: Founder and engineer. Building a document verification application using zero-knowledge proofs and Solidity. The source link provides the contracts.",
+        "Role: Founder & Engineer. Building a document verification application using zero-knowledge proofs and Solidity. The source link provides the contracts.",
       technologies: [
         "Next.js",
         "TypeScript",
@@ -310,16 +303,15 @@ export const DATA = {
         {
           type: "Website",
           href: "https://veri-doc.vercel.app/",
-          icon: <Icons.globe className="size-3" />,
+          icon: <Icons.globe className="size-4" />,
         },
         {
           type: "Source",
           href: "https://github.com/VedantAnand17/Original-Docs-contracts",
-          icon: <Icons.github className="size-3" />,
+          icon: <Icons.github className="size-4" />,
         },
       ],
       image: "/veridoc.png",
-      video: "",
     },
   ],
   skills: [
@@ -368,7 +360,7 @@ export const DATA = {
     {
       company: "Google Summer of Code",
       href: "https://summerofcode.withgoogle.com/",
-      badges: ["Mentor"],
+      badges: [],
       location: "Remote",
       title: "Mentor",
       logoUrl: "/gsoc.png",
@@ -381,7 +373,7 @@ export const DATA = {
     {
       company: "Bags",
       href: "https://getbags.app",
-      badges: ["Co-Founder", "x402"],
+      badges: ["x402"],
       title: "Co-Founder",
       logoUrl: "/baglogo.png",
       altText: "Bags logo - agentic commerce and x402 payments platform",
@@ -404,8 +396,8 @@ export const DATA = {
     {
       company: "VeriDoc",
       href: "https://veri-doc.vercel.app/",
-      badges: ["Founder"],
-      title: "Engineer and Manager",
+      badges: [],
+      title: "Founder & Engineer",
       logoUrl: "/veri-doc.webp",
       altText: "VeriDoc logo - decentralized document verification platform",
       start: "May 2025",
