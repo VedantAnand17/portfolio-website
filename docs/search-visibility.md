@@ -26,11 +26,11 @@ This copy was applied to GitHub, LinkedIn, and X on 15 October 2026. Website fie
 
 LinkedIn headline:
 
-> Co-founder at Bags | x402 contributor & maintainer | Agentic commerce & AI payments | GSoC 2026 mentor, OWASP BLT
+> Founder at Bags | x402 contributor & maintainer | Agentic commerce & AI payments | GSoC 2026 mentor, OWASP BLT
 
 LinkedIn About:
 
-> I'm Vedant Anand, co-founder of Bags and an x402 contributor and maintainer. I build payment infrastructure that lets AI agents buy API responses using USDC. My work spans TypeScript, Solidity, payment verification, and developer integrations.
+> I'm Vedant Anand, founder of Bags and an x402 contributor and maintainer. I build payment infrastructure that lets AI agents buy API responses using USDC. My work spans TypeScript, Solidity, payment verification, and developer integrations.
 >
 > At Bags, we help API providers charge agents per request over x402. Before Bags, I built AgentPay to explore agents paying for metered API calls. My public x402 contributions include core resource-server behavior, EIP-2612 permit-signing tests, ERC-20 approval gas constants, and extensions documentation.
 >
@@ -40,11 +40,11 @@ LinkedIn About:
 
 X bio (within 160 characters):
 
-> Co-founder @getbagsapp | x402 contributor & maintainer | Building agentic commerce & AI payments | GSoC 2026 mentor @ OWASP BLT
+> Founder @getbagsapp | x402 contributor & maintainer | Building agentic commerce & AI payments | GSoC 2026 mentor @ OWASP BLT
 
 GitHub bio:
 
-> Co-founder of Bags. x402 contributor & maintainer. Building agentic commerce and AI payments. GSoC 2026 mentor, OWASP BLT.
+> Founder of Bags. x402 contributor & maintainer. Building agentic commerce and AI payments. GSoC 2026 mentor, OWASP BLT.
 
 Use https://www.vedant-dev.com/ in the website field on each profile. A Bags team/about page and the OWASP BLT mentor listing can strengthen independent attribution by naming Vedant Anand and linking to the biography, where their maintainers agree. Do not create fake reviews, awards, accounts, or mentions.
 
@@ -54,7 +54,7 @@ Record the following queries at a consistent country/device setting: Vedant Anan
 
 In Search Console, compare 28-day periods for clicks, impressions, CTR, and average position. Keep the non-www property for historical comparison and use the www property for canonical pages. A domain property can later consolidate subdomains using DNS verification. Inspect the homepage, biography, and x402 article and request indexing once the production URLs serve the new content. Submission does not guarantee indexing.
 
-For AI search, run the same identity questions several times per engine. Record exact prompts, date, engine, mentions, citations, and factual accuracy. For example: "Who is Vedant Anand, the x402 contributor?", "Who co-founded Bags for agentic commerce?", and "What has Vedant Anand contributed to x402?" Report counts and sample sizes, not a score inferred from markup. No cross-platform AI citation baseline was measured in this session.
+For AI search, run the same identity questions several times per engine. Record exact prompts, date, engine, mentions, citations, and factual accuracy. For example: "Who is Vedant Anand, the x402 contributor?", "Who founded Bags for agentic commerce?", and "What has Vedant Anand contributed to x402?" Report counts and sample sizes, not a score inferred from markup. No cross-platform AI citation baseline was measured in this session.
 
 Review results after recrawling and again after four weeks. First-name queries are ambiguous; prioritize the full name and relevant professional contexts. No ranking, knowledge panel, or AI recommendation is guaranteed.
 

@@ -25,7 +25,7 @@ Save this example as `quote.mjs`. Run it with `node quote.mjs` on Node.js 20 or 
 
 The example pool has 1,000 WETH and 2,000,000 USDC. A 1 WETH input returns a quote of 1,992.013962 USDC. This value includes the v2 fee and integer rounding. It is an example reserve state, not a live market quote.
 
-```javascript
+```javascript title="quote.mjs"
 function quoteV2(amountIn, reserveIn, reserveOut) {
   const values = [amountIn, reserveIn, reserveOut];
   if (values.some((value) => typeof value !== "bigint" || value <= 0n)) {

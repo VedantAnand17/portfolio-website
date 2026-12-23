@@ -64,37 +64,46 @@ test("home content works without JavaScript and fits a narrow screen", async ({
   await context.close();
 });
 
-test("experience details support Space and preserve company links", async ({
+test("experience shows every description and links each company", async ({
   page,
 }) => {
   await page.goto("/");
-  const details = page.getByRole("button", {
-    name: "Details for Timelock Protocol",
-    exact: true,
-  });
-  await expect(details).toHaveAttribute("aria-expanded", "false");
-  await details.focus();
-  await page.keyboard.press("Space");
-  await expect(details).toHaveAttribute("aria-expanded", "true");
+  const work = page.locator("#work");
   await expect(
-    page.getByText(
+    work.getByText(
       "Developed Solidity contracts for a DeFi options protocol.",
-      { exact: true }
+      {
+        exact: true,
+      }
     )
   ).toBeVisible();
-  await page.keyboard.press("Space");
-  await expect(details).toHaveAttribute("aria-expanded", "false");
+  await expect(work.getByRole("button")).toHaveCount(0);
+  const company = work.getByRole("link", {
+    name: "Timelock Protocol",
+    exact: true,
+  });
+  await expect(company).toHaveAttribute("href", "https://timelock.trade");
+  const box = await company.boundingBox();
+  expect(box?.height).toBeGreaterThanOrEqual(24);
+});
+
+test("experience includes the Canopy acceptance and its source", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const work = page.locator("#work");
   await expect(
-    page.getByText(
-      "Developed Solidity contracts for a DeFi options protocol.",
-      { exact: true }
-    )
-  ).toBeHidden();
+    work.getByRole("link", { name: "Canopy by Founders Inc.", exact: true })
+  ).toHaveAttribute("href", "https://founders.inc/canopy");
   await expect(
-    page
-      .locator("#work")
-      .getByRole("link", { name: "Timelock Protocol", exact: true })
-  ).toHaveAttribute("href", "https://timelock.trade");
+    work.getByText("Accepted, Canopy Online", { exact: true })
+  ).toBeVisible();
+  await expect(
+    work.getByRole("link", { name: "Acceptance post on X", exact: true })
+  ).toHaveAttribute(
+    "href",
+    "https://x.com/Vedantsx/status/2043031296813994154"
+  );
 });
 
 test("work experience badges are visible in rendered output", async ({
@@ -104,7 +113,7 @@ test("work experience badges are visible in rendered output", async ({
   const work = page.locator("#work");
   // Each role is named once: no badge repeats the subtitle beside it.
   await expect(work.getByText("Mentor", { exact: true })).toHaveCount(1);
-  await expect(work.getByText("Co-Founder", { exact: true })).toHaveCount(1);
+  await expect(work.getByText("Founder", { exact: true })).toHaveCount(1);
   await expect(
     work.getByText("Founder & Engineer", { exact: true })
   ).toHaveCount(1);
@@ -133,9 +142,7 @@ test("project actions are readable touch targets with project-specific names", a
   ).toBeLessThanOrEqual(375);
 });
 
-test("project previews show full centered images in a consistent frame", async ({
-  page,
-}) => {
+test("project previews fill a consistent frame", async ({ page }) => {
   await page.goto("/");
   const images = page.locator("#projects img");
   await expect(images).toHaveCount(5);
@@ -152,63 +159,52 @@ test("project previews show full centered images in a consistent frame", async (
   );
   for (const preview of previews) {
     expect(preview.ratio).toBeCloseTo(16 / 9, 1);
-    expect(preview.fit).toBe("contain");
+    expect(preview.fit).toBe("cover");
     expect(preview.position).toBe("50% 50%");
   }
 });
 
-test("project summaries stay compact and keep all contribution links", async ({
-  page,
-}) => {
+test("GTMmaxing sits beside Bags in projects", async ({ page }) => {
   await page.goto("/");
   const projects = page.locator("#projects");
-  const cards = projects.locator(".border").filter({ has: page.locator("h3") });
-  const summaries = await cards.locator("h3 + p + div").allTextContents();
-  expect(summaries).toHaveLength(5);
+  await expect(projects.locator("h3").nth(0)).toContainText("Bags");
+  await expect(projects.locator("h3").nth(1)).toContainText("GTMmaxing");
+  await expect(
+    projects.getByRole("link", { name: /^Website for GTMmaxing/ })
+  ).toHaveAttribute("href", "https://gtmmaxing.com/");
+});
+
+test("project summaries stay compact", async ({ page }) => {
+  await page.goto("/");
+  const summaries = await page
+    .locator("#projects h3 + p + *")
+    .allTextContents();
+  expect(summaries).toHaveLength(6);
   for (const summary of summaries) {
     expect(summary.trim().split(/\s+/).length).toBeLessThanOrEqual(35);
   }
+});
+
+test("each merged x402 pull request has its own card", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator("#contributions li");
+  await expect(cards).toHaveCount(4);
   await Promise.all(
     [3051, 2344, 2278, 731].map(async (number) => {
-      const link = projects.locator(
-        `a[href="https://github.com/x402-foundation/x402/pull/${number}"]`
+      const card = cards.filter({ hasText: `PR #${number}` });
+      const link = card.getByRole("link");
+      await expect(link).toHaveAttribute(
+        "href",
+        `https://github.com/x402-foundation/x402/pull/${number}`
       );
-      await expect(link).toHaveText(`PR #${number}`);
       await expect(link).toHaveAccessibleName(
-        new RegExp(`PR #${number}.*for x402`)
+        new RegExp(`^PR #${number}, .+, for x402$`)
       );
+      await expect(card.locator("time")).toHaveText(/^\d+ \w+ \d{4}$/);
+      const box = await link.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
     })
   );
-  // Lazy screenshots must be decoded before card geometry is meaningful.
-  const screenshots = await projects.locator("img").all();
-  await Promise.all(
-    screenshots.map(async (image) => {
-      await image.scrollIntoViewIfNeeded();
-      await image.evaluate((element: HTMLImageElement) => element.decode());
-    })
-  );
-  // The featured first card spans the grid; the next two form the first row.
-  const firstRow = await cards.evaluateAll((elements) =>
-    elements.slice(1, 3).map((card) => card.getBoundingClientRect().height)
-  );
-  for (const height of firstRow) {
-    expect(height).toBeLessThan(560);
-  }
-  // Polling lets the scroll reveal settle before the row is compared.
-  await expect
-    .poll(() =>
-      cards.evaluateAll((elements) => {
-        const [left, right] = elements.slice(1, 3).map((card) => {
-          const date = card.querySelector("h3 + p");
-          if (!date) {
-            throw new Error("Project date is missing");
-          }
-          return date.getBoundingClientRect().top;
-        });
-        return Math.abs(left - right);
-      })
-    )
-    .toBeLessThan(1);
 });
 
 test("blog pages have summaries, one main title, and valid social images", async ({
@@ -381,7 +377,7 @@ test("article images load with dimensions and a mobile source", async ({
 test("code follows the selected theme and contact links have readable contrast", async ({
   page,
 }) => {
-  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("/blog/uniswap-guide");
   const code = page.locator("pre code span[style]").first();
   const light = await code.evaluate((el) => getComputedStyle(el).color);
@@ -550,11 +546,25 @@ test("original greeting and section hierarchy retain the portfolio character", a
     })
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "I like building things", exact: true })
+    page.getByRole("heading", { name: "Hackathon wins", exact: true })
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Get in touch", exact: true })
   ).toBeVisible();
+  const order = await page
+    .locator("main > section[id]")
+    .evaluateAll((sections) => sections.map((section) => section.id));
+  expect(order).toEqual([
+    "hero",
+    "about",
+    "projects",
+    "work",
+    "hackathons",
+    "education",
+    "skills",
+    "posts",
+    "contact",
+  ]);
 });
 
 test("navigation stays steady and preserves the native cursor", async ({
@@ -589,17 +599,8 @@ test("navigation stays steady and preserves the native cursor", async ({
   ).toBeLessThanOrEqual(375);
 });
 
-test("experience rows stay compact and project cards do not pose as links", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+test("project cards do not pose as links", async ({ page }) => {
   await page.goto("/");
-  const row = page
-    .locator("#work")
-    .getByRole("heading", { name: "Timelock Protocol", exact: true })
-    .locator("xpath=../../..");
-  const rowBox = await row.boundingBox();
-  expect(rowBox?.height).toBeLessThanOrEqual(76);
   const card = page
     .locator("#projects")
     .getByRole("heading", { name: "AgentPay", exact: true })
@@ -608,30 +609,32 @@ test("experience rows stay compact and project cards do not pose as links", asyn
   await expect(card).toHaveCSS("box-shadow", "none");
 });
 
-test("selected X posts keep rich cards and readable fallbacks when widgets are blocked", async ({
+test("the featured X post is static and loads nothing from X", async ({
   page,
 }) => {
-  await page.route("**/platform.twitter.com/**", (route) => route.abort());
+  const thirdParty: string[] = [];
+  page.on("request", (request) => {
+    if (
+      /twitter\.com|x\.com|twimg\.com/.test(new URL(request.url()).hostname)
+    ) {
+      thirdParty.push(request.url());
+    }
+  });
   await page.setViewportSize({ width: 320, height: 740 });
-  await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "From my Twitter", exact: true })
-  ).toBeVisible();
+  await page.goto("/", { waitUntil: "load" });
   const posts = page.locator("#posts");
+  await posts.scrollIntoViewIfNeeded();
   await expect(
     posts.getByRole("link", { name: "Read post on X", exact: true })
-  ).toHaveCount(5);
-  await expect(
-    posts.getByText("Won at ETHGlobal Mumbai", { exact: true })
-  ).toBeVisible();
+  ).toHaveAttribute(
+    "href",
+    "https://x.com/vedantsx/status/2119469968970625032"
+  );
   await expect(
     posts.getByText("8 November 2026", { exact: true })
   ).toBeVisible();
-  await expect(posts.getByText("19 June 2025", { exact: true })).toBeVisible();
-  await expect(posts.getByText("22 June 2025", { exact: true })).toBeVisible();
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth)
-  ).toBeLessThanOrEqual(320);
+  await expect(page.locator("#posts iframe")).toHaveCount(0);
+  expect(thirdParty).toEqual([]);
 });
 
 test("section reveals run when the visitor scrolls into view", async ({
@@ -674,38 +677,206 @@ test("section reveals run when the visitor scrolls into view", async ({
   ).toBe(1);
 });
 
-test("X widgets load once and follow the selected theme", async ({ page }) => {
-  let scriptRequests = 0;
-  await page.route("**/platform.twitter.com/widgets.js", (route) => {
-    scriptRequests += 1;
-    return route.fulfill({
-      contentType: "application/javascript",
-      body: `
-      window.twttr = { widgets: { createTweet: async (id, target, options) => {
-        const iframe = document.createElement('iframe');
-        iframe.title = 'X post ' + id;
-        iframe.dataset.theme = options.theme;
-        iframe.width = options.width;
-        iframe.height = '160';
-        iframe.srcdoc = '<p>Embedded post</p>';
-        target.append(iframe);
-        return iframe;
-      } } };
-    `,
-    });
+test("the Contact link lands on the contact section and stays there", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Contact", exact: true })
+    .click();
+  const contact = page.getByRole("heading", { name: "Get in touch" });
+  await expect(contact).toBeInViewport();
+  // Late content once pushed the section off screen after the jump.
+  await page.waitForLoadState("load");
+  await page.waitForTimeout(1500);
+  await expect(contact).toBeInViewport();
+});
+
+test("the dock marks the section on screen", async ({ page }) => {
+  await page.goto("/");
+  const current = page
+    .getByRole("navigation", { name: "Main navigation" })
+    .locator("[aria-current]");
+  await expect(current).toHaveAccessibleName("Home");
+  await page.locator("#projects").evaluate((element) => {
+    element.scrollIntoView({ behavior: "instant" });
   });
+  await expect(current).toHaveAccessibleName("Work");
+  await page.evaluate(() =>
+    window.scrollTo({ behavior: "instant", top: document.body.scrollHeight })
+  );
+  await expect(current).toHaveAccessibleName("Contact");
+  await page.evaluate(() => window.scrollTo({ behavior: "instant", top: 0 }));
+  await expect(current).toHaveAccessibleName("Home");
+});
+
+test("dock items show their names on phones", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/");
-  const frames = page.locator('#posts iframe[title^="X post"]');
-  await expect(frames).toHaveCount(5);
-  expect(scriptRequests).toBe(1);
-  await expect(page.locator("#posts").getByRole("link")).toHaveCount(0);
-  await expect(page.getByText(/^Development notes [1-5]$/)).toHaveCount(0);
-  await expect(frames.first()).toHaveAttribute("data-theme", "light");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await Promise.all(
+    ["Home", "Work", "Blog", "Contact"].map((label) =>
+      expect(nav.getByText(label, { exact: true })).toBeVisible()
+    )
+  );
+  const box = await nav.boundingBox();
+  expect(box?.x).toBeGreaterThanOrEqual(0);
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+});
+
+test("first visits follow the system theme until the visitor chooses", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
-  await expect(frames).toHaveCount(5);
-  await expect(frames.first()).toHaveAttribute("data-theme", "dark");
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth)
-  ).toBeLessThanOrEqual(320);
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+});
+
+test("articles end with another article and a way to get in touch", async ({
+  page,
+}) => {
+  await page.goto("/blog/uniswap-guide");
+  const footer = page.getByRole("main").locator("footer");
+  await expect(
+    footer.getByRole("link", { name: "Email me", exact: true })
+  ).toBeVisible();
+  await footer.getByRole("link", { name: /^Next article/ }).click();
+  await expect(page).toHaveURL(/\/blog\/(?!uniswap-guide)/);
+});
+
+test("the footer switch returns visitors to the system theme", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const html = page.locator("html");
+  const theme = page.getByRole("group", { name: "Theme" });
+  await expect(theme.getByRole("radio", { name: "System" })).toBeChecked();
+  await theme.getByText("Light", { exact: true }).click();
+  await expect(html).not.toHaveClass(/dark/);
+  await page.reload();
+  await expect(html).not.toHaveClass(/dark/);
+  await expect(theme.getByRole("radio", { name: "Light" })).toBeChecked();
+  // The dock button and the switch share one choice.
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(theme.getByRole("radio", { name: "Dark" })).toBeChecked();
+  await page.keyboard.press("Tab");
+  await theme.getByRole("radio", { name: "Dark" }).press("ArrowRight");
+  await expect(theme.getByRole("radio", { name: "System" })).toBeChecked();
+  await expect(html).toHaveClass(/dark/);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(html).not.toHaveClass(/dark/);
+  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBeNull();
+});
+
+test("the email address and article code can be copied", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  await page.goto("/");
+  const email = page.locator("#contact").getByRole("button");
+  await expect(email).toHaveText("Copy email");
+  await email.click();
+  await expect(email).toHaveText("Copied");
+  await expect(page.getByRole("status")).toHaveText("Copied");
+  expect(await clipboard()).toBe("vedantanand.in@gmail.com");
+  await expect(email).toHaveText("Copy email");
+
+  await page.goto("/blog/uniswap-guide");
+  const block = page.locator("article figure");
+  await expect(block.locator("figcaption span")).toHaveText("quote.mjs");
+  await block.getByRole("button", { name: "Copy" }).click();
+  await expect(block.getByRole("button")).toHaveText("Copied");
+  const code = await clipboard();
+  expect(code).toMatch(/^function quoteV2\(/);
+  expect(code).toBe(await block.locator("code").textContent());
+});
+
+test("a blocked clipboard is reported and never fails silently", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error("Blocked"));
+  });
+  await page.goto("/");
+  const email = page.locator("#contact").getByRole("button");
+  await email.click();
+  await expect(email).toHaveText("Copy failed");
+});
+
+test("articles list their sections and mark the one being read", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1360, height: 900 });
+  await page.goto("/blog/uniswap-guide");
+  const contents = page.getByRole("navigation", { name: "On this page" });
+  await expect(contents.getByRole("link")).toHaveText(
+    await page.locator("article h2").allTextContents()
+  );
+  await expect(contents.locator("[aria-current]")).toHaveCount(0);
+  await contents.getByRole("link", { name: "Protocol versions" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Protocol versions" })
+  ).toBeInViewport();
+  await expect(contents.locator("[aria-current]")).toHaveText(
+    "Protocol versions"
+  );
+
+  // Without a side margin the list folds up above the article.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(contents).toBeHidden();
+  const folded = page.getByRole("main").locator("details");
+  await folded.locator("summary").click();
+  await expect(
+    folded.getByRole("link", { name: "Protocol versions" })
+  ).toBeVisible();
+});
+
+test("the x402 example shows every step without motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const steps = page.locator("#hero figure li");
+  await expect(steps).toHaveCount(5);
+  await expect(steps.nth(1)).toContainText("402 Payment Required");
+  const styles = await steps.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { animationName, opacity } = getComputedStyle(element);
+      return { animationName, opacity };
+    })
+  );
+  for (const style of styles) {
+    expect(style).toEqual({ animationName: "none", opacity: "1" });
+  }
+});
+
+test("the fade behind the dock never blocks a tap", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const hit = await page.evaluate(
+    () => document.elementFromPoint(4, innerHeight - 40)?.className
+  );
+  expect(hit).not.toContain("dock-fade");
+  await expect(page.locator(".dock-fade")).toHaveCSS("pointer-events", "none");
+});
+
+test("the toolkit groups every skill", async ({ page }) => {
+  await page.goto("/");
+  const toolkit = page.locator("#skills");
+  await expect(toolkit.locator("dt")).toHaveText([
+    "Payments",
+    "Contracts",
+    "Web",
+    "Systems",
+    "Tools",
+  ]);
+  await expect(toolkit.locator("dd li")).toHaveCount(15);
 });

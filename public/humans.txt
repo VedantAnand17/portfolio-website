@@ -1,7 +1,7 @@
 /* TEAM */
 
 Developer: Vedant Anand
-Role: Co-founder of Bags; x402 contributor and maintainer; agentic commerce builder; GSoC 2026 mentor
+Role: Founder of Bags; x402 contributor and maintainer; agentic commerce builder; GSoC 2026 mentor
 Location: Punjab, India
 Email: vedantanand.in@gmail.com
 Social: @vedantsx (X/Twitter)
@@ -32,7 +32,7 @@ Domain: vedant-dev.com
 
 /* ABOUT */
 
-This is a portfolio website showcasing Vedant Anand's work on agentic commerce and stablecoin payment infrastructure. Vedant co-founded Bags, which lets any API charge AI agents per request over x402, and has four merged pull requests to the x402 protocol repository. Currently pursuing Electrical and Computer Engineering at Thapar Institute, graduating 2027.
+This is a portfolio website showcasing Vedant Anand's work on agentic commerce and stablecoin payment infrastructure. Vedant founded Bags, which lets any API charge AI agents per request over x402, and has four merged pull requests to the x402 protocol repository. Currently pursuing Electrical and Computer Engineering at Thapar Institute, graduating 2027.
 
 /* PROJECTS */
 

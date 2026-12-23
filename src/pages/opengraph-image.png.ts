@@ -13,7 +13,7 @@ export async function GET() {
       <text x="72" y="100" font-size="26" fill="#52525b">Payment infrastructure for AI agents</text>
       <text x="72" y="256" font-size="88" font-weight="700" letter-spacing="-4">${name}</text>
       <text x="72" y="326" font-size="40">x402 &amp; agentic commerce</text>
-      <text x="72" y="384" font-size="28" fill="#52525b">Co-founder of Bags · x402 contributor and maintainer</text>
+      <text x="72" y="384" font-size="28" fill="#52525b">Founder of Bags · x402 contributor and maintainer</text>
       <text x="72" y="430" font-size="28" fill="#52525b">Google Summer of Code 2026 mentor · OWASP BLT</text>
       <text x="72" y="566" font-size="26">www.vedant-dev.com</text>
     </g>

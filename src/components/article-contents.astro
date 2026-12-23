@@ -1,0 +1,52 @@
+---
+import { ChevronDownIcon } from "lucide-react";
+
+interface Props {
+  headings: { id: string; text: string }[];
+}
+const { headings } = Astro.props;
+---
+
+<details class="group/contents mb-8 rounded-xl border xl:hidden">
+  <summary class="focus-visible:outline-ring flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-4 text-sm font-medium focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
+    On this page
+    <ChevronDownIcon
+      className="text-muted-foreground size-4 transition-transform group-open/contents:rotate-180"
+      strokeWidth={1.5}
+      aria-hidden="true"
+    />
+  </summary>
+  <ul class="border-t px-4 py-2 text-sm">
+    {headings.map(({ id, text }) => (
+      <li>
+        <a
+          href={`#${id}`}
+          class="text-muted-foreground hover:text-foreground flex min-h-11 items-center"
+        >
+          {text}
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>
+<aside class="absolute top-0 left-full hidden h-full w-64 pl-12 xl:block">
+  <nav aria-label="On this page" class="sticky top-20 text-sm">
+    <p class="mb-3 font-medium">On this page</p>
+    <ul class="border-l">
+      {headings.map(({ id, text }) => (
+        <li>
+          <a
+            href={`#${id}`}
+            data-contents-link
+            class="text-muted-foreground hover:text-foreground aria-[current]:border-foreground aria-[current]:text-foreground -ml-px block border-l border-transparent py-1.5 pl-4 leading-snug transition-colors"
+          >
+            {text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</aside>
+<script>
+  import "@/scripts/contents";
+</script>

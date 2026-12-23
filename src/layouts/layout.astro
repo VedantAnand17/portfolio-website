@@ -1,6 +1,7 @@
 ---
 import "@/styles/global.css";
 import Navigation from "@/components/navigation";
+import ThemeSwitch from "@/components/theme-switch";
 import {
   StructuredData,
   WebsiteStructuredData,
@@ -72,7 +73,6 @@ const gaId =
     <link rel="canonical" href={canonical} />
     <link rel="author" href={PROFILE.aboutUrl} />
     <link rel="icon" href="/favicon.ico" />
-    <link rel="preload" href="/vedantpfp.webp" as="image" />
     <meta property="og:title" content={socialTitle ?? pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -107,13 +107,19 @@ const gaId =
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
     <script is:inline>
+      // Matches applyPreference in src/lib/theme.ts, before the first paint.
+      let theme;
       try {
-        const dark = localStorage.getItem("theme") === "dark";
-        document.documentElement.classList.toggle("dark", dark);
-        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        theme = localStorage.getItem("theme");
       } catch {
-        /* Light is the default when storage is unavailable. */
+        /* Storage can be disabled. */
       }
+      const dark =
+        theme === "light" || theme === "dark"
+          ? theme === "dark"
+          : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+      document.documentElement.style.colorScheme = dark ? "dark" : "light";
     </script>
     <script
       is:inline
@@ -142,9 +148,15 @@ const gaId =
       Skip to content
     </a>
     <slot />
+    <footer class="text-muted-foreground mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-6 text-sm">
+      <p>© {DATA.name}</p>
+      <ThemeSwitch client:load />
+    </footer>
+    <div class="dock-fade" aria-hidden="true"></div>
     <Navigation pathname={pathname} client:load />
     <script>
       import "@/scripts/reveal";
+      import "@/scripts/copy";
     </script>
   </body>
 </html>

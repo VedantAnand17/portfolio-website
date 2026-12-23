@@ -1,56 +1,43 @@
-"use client";
-
-import { ChevronRightIcon } from "lucide-react";
-import { useEffect, useId, useState } from "react";
-
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 
 interface ResumeCardProps {
-  logoUrl: string;
-  altText: string;
+  logo: string;
   title: string;
-  subtitle?: string;
+  subtitle: string;
   href?: string;
   badges?: readonly string[];
   period: string;
   description?: string;
+  source?: { title: string; href: string };
 }
 
 export function ResumeCard({
-  logoUrl,
-  altText,
+  logo,
   title,
   subtitle,
   href,
   badges,
   period,
   description,
+  source,
 }: ResumeCardProps) {
-  const [expanded, setExpanded] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
-  const id = useId();
   return (
-    <div className="group relative flex min-h-12 gap-4">
-      <Avatar className="size-12 shrink-0 border">
-        <AvatarImage
-          src={logoUrl}
-          alt=""
-          width={48}
-          height={48}
-          loading="lazy"
-          className="object-contain"
-        />
-        <AvatarFallback>{altText[0]}</AvatarFallback>
-      </Avatar>
+    <div className="flex gap-4">
+      <img
+        src={logo}
+        alt=""
+        width={48}
+        height={48}
+        loading="lazy"
+        className="size-12 shrink-0 rounded-full border object-contain"
+      />
       <div className="min-w-0 flex-1 space-y-1 py-1">
-        <div className="grid items-center gap-x-3 gap-y-1 pr-12 sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="grid items-center gap-x-3 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto]">
           <div className="flex min-h-6 min-w-0 flex-wrap items-center gap-2">
             <h3 className="text-sm leading-snug font-semibold">
               {href && href !== "#" ? (
                 <a
-                  className="hover:underline"
+                  className="-my-2 inline-block py-2 hover:underline"
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -61,47 +48,27 @@ export function ResumeCard({
                 title
               )}
             </h3>
-            {badges && badges.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {badges.map((badge) => (
-                  <Badge key={badge}>{badge}</Badge>
-                ))}
-              </div>
-            )}
+            {badges?.map((badge) => (
+              <Badge key={badge}>{badge}</Badge>
+            ))}
           </div>
           <p className="text-muted-foreground text-xs tabular-nums">{period}</p>
         </div>
-        {subtitle && (
-          <p className="text-muted-foreground text-sm">{subtitle}</p>
-        )}
+        <p className="text-sm">{subtitle}</p>
         {description && (
-          <>
-            <button
-              type="button"
-              disabled={!hydrated}
-              aria-label={`Details for ${title}`}
-              aria-expanded={expanded}
-              aria-controls={id}
-              onClick={() => setExpanded(!expanded)}
-              className="pressable hover:bg-muted absolute -top-1.5 right-0 inline-flex size-11 cursor-pointer items-center justify-center rounded-full"
-            >
-              <ChevronRightIcon
-                aria-hidden="true"
-                strokeWidth={1.5}
-                className={`size-4 ${expanded ? "rotate-90" : ""}`}
-              />
-            </button>
-            <div id={id} hidden={!expanded}>
-              <p className="text-muted-foreground pt-2 text-sm leading-relaxed">
-                {description}
-              </p>
-            </div>
-            <noscript>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {description}
-              </p>
-            </noscript>
-          </>
+          <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
+            {description}
+          </p>
+        )}
+        {source && (
+          <a
+            href={source.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-link inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+          >
+            {source.title}
+          </a>
         )}
       </div>
     </div>

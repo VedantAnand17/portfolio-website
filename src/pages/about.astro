@@ -3,13 +3,12 @@ import Layout from "@/layouts/layout.astro";
 
 import { Breadcrumb } from "@/components/breadcrumb";
 import { ProfileStructuredData } from "@/components/structured-data";
+import { resizePublicImage } from "@/data/images";
 import { PROFILE } from "@/data/profile";
 import { DATA } from "@/data/resume";
 import { formatDate } from "@/lib/utils";
 
-const contributions = DATA.projects.find(
-  (project) => project.title === "x402 protocol contributions",
-);
+const avatar = await resizePublicImage(DATA.avatarUrl, 192);
 ---
 
 <Layout
@@ -24,7 +23,7 @@ const contributions = DATA.projects.find(
     <ProfileStructuredData />
     <header class="space-y-5 border-b pb-8">
       <img
-        src={DATA.avatarUrl}
+        src={avatar.src}
         alt={DATA.name}
         width={96}
         height={96}
@@ -35,7 +34,7 @@ const contributions = DATA.projects.find(
         {DATA.name}
       </h1>
       <p class="text-muted-foreground leading-relaxed">
-        I'm an x402 contributor and maintainer, co-founder of Bags, an agentic
+        I'm an x402 contributor and maintainer, founder of Bags, an agentic
         commerce builder, and a Google Summer of Code 2026 mentor for OWASP BLT.
       </p>
       <p class="text-muted-foreground text-sm">
@@ -47,11 +46,19 @@ const contributions = DATA.projects.find(
       <section aria-labelledby="commerce-heading">
         <h2 id="commerce-heading">Building agentic commerce at Bags</h2>
         <p>
-          I co-founded <a href="https://www.getbags.app/">Bags</a> in February
+          I founded <a href="https://www.getbags.app/">Bags</a> in February
           2026. Bags lets API providers charge AI agents per request using the
           x402 protocol and USDC payments. My work includes payment
           verification, payment records, and tax invoices. Bags is supported by
           Founders Inc., Canopy, and Superteam.
+        </p>
+        <p>
+          In April 2026 I was{" "}
+          <a href="https://x.com/Vedantsx/status/2043031296813994154">
+            accepted into Canopy Online
+          </a>
+          , a five-week program for builders run by{" "}
+          <a href="https://founders.inc/canopy">Founders Inc.</a>
         </p>
         <p>
           Before Bags, I built{" "}
@@ -69,9 +76,11 @@ const contributions = DATA.projects.find(
         </p>
         <p>Four merged pull requests to x402 document this work:</p>
         <ul>
-          {contributions?.links.map((link) => (
+          {DATA.contributions.pullRequests.map((pr) => (
             <li>
-              <a href={link.href}>{link.type}</a>
+              <a href={pr.href}>
+                PR #{pr.number} - {pr.title}
+              </a>
             </li>
           ))}
         </ul>

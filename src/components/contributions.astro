@@ -1,0 +1,57 @@
+---
+import { ArrowUpRightIcon } from "lucide-react";
+
+import BlurFade from "@/components/blur-fade.astro";
+import { DATA } from "@/data/resume";
+import { formatDate } from "@/lib/utils";
+
+const { title, href, dates, description, pullRequests } = DATA.contributions;
+---
+
+<BlurFade>
+  <div id="contributions" class="bg-card overflow-hidden rounded-xl border">
+    <div class="space-y-1.5 p-4 sm:p-5">
+      <h3 class="text-base leading-snug font-semibold">
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline-offset-4 hover:underline"
+        >
+          {title}
+        </a>
+      </h3>
+      <p class="text-muted-foreground text-sm tabular-nums">{dates}</p>
+      <p class="text-muted-foreground text-sm leading-relaxed">{description}</p>
+    </div>
+    <ul class="bg-border grid gap-px border-t sm:grid-cols-2">
+      {pullRequests.map((pr) => (
+        <li class="bg-card flex flex-col gap-2 p-4 text-sm leading-relaxed sm:p-5">
+          <p class="text-muted-foreground flex flex-wrap justify-between gap-x-4 text-xs">
+            <span>{pr.area}</span>
+            <span class="tabular-nums">
+              Merged <time datetime={pr.merged}>{formatDate(pr.merged)}</time>
+            </span>
+          </p>
+          <h4 class="font-semibold">{pr.title}</h4>
+          <p class="text-muted-foreground">{pr.problem}</p>
+          <p>{pr.fix}</p>
+          <a
+            href={pr.href}
+            aria-label={`PR #${pr.number}, ${pr.title}, for x402`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-link mt-auto inline-flex min-h-11 items-center gap-1 self-start underline underline-offset-4"
+          >
+            PR #{pr.number}
+            <ArrowUpRightIcon
+              className="size-3.5"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BlurFade>

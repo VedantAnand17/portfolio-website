@@ -3,12 +3,7 @@ import Layout from "@/layouts/layout.astro";
 import { getBlogPosts, postPath } from "@/data/blog";
 import { formatDate } from "@/lib/utils";
 
-const allPosts = await getBlogPosts();
-const posts = allPosts.sort(
-  (a, b) =>
-    new Date(b.metadata.publishedAt).getTime() -
-    new Date(a.metadata.publishedAt).getTime(),
-);
+const posts = await getBlogPosts();
 ---
 
 <Layout
