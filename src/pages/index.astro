@@ -1,38 +1,39 @@
 ---
-import { getImage } from "astro:assets";
-import type { ImageMetadata } from "astro";
 import Layout from "@/layouts/layout.astro";
-import { ArrowDownIcon, ArrowUpRightIcon } from "lucide-react";
+import { ArrowDownIcon, ArrowUpRightIcon, BotIcon } from "lucide-react";
 import { markdownToHTML } from "@/data/blog";
+import { resizePublicImage } from "@/data/images";
 
 import BelowFoldSections from "@/components/below-fold-sections.astro";
 import BlurFade from "@/components/blur-fade.astro";
 import BlurFadeText from "@/components/blur-fade-text.astro";
+import Contributions from "@/components/contributions.astro";
+import Hackathons from "@/components/hackathons.astro";
 import { ProjectCard } from "@/components/project-card";
 import { ResumeCard } from "@/components/resume-card";
-import { Badge } from "@/components/ui/badge";
+import X402Terminal from "@/components/x402-terminal.astro";
 import { buttonVariants } from "@/components/ui/button";
 import { DATA } from "@/data/resume";
 
 const BLUR_FADE_DELAY = 0.04;
 const summary = await markdownToHTML(DATA.summary);
-const images = import.meta.glob<ImageMetadata>(
-  "../../public/*.{png,jpg,jpeg,webp}",
-  { import: "default" },
-);
+const avatar = await resizePublicImage(DATA.avatarUrl, 192);
 const projects = await Promise.all(
-  DATA.projects.map(async (project) => {
-    const loadImage = images[`../../public${project.image}`];
-    const source = loadImage ? await loadImage() : undefined;
-    const preview = source
-      ? await getImage({
-          src: source,
-          width: 600,
-          widths: [300, 600, 1200],
-          format: "webp",
-        })
-      : undefined;
-    return { ...project, preview };
+  DATA.projects.map(async (project) => ({
+    ...project,
+    preview: await resizePublicImage(project.image, 600, [300, 600, 1200]),
+  })),
+);
+const work = await Promise.all(
+  DATA.work.map(async (role) => {
+    const { src: logo } = await resizePublicImage(role.logoUrl, 96);
+    return { ...role, logo };
+  }),
+);
+const education = await Promise.all(
+  DATA.education.map(async (course) => {
+    const { src: logo } = await resizePublicImage(course.logoUrl, 96);
+    return { ...course, logo };
   }),
 );
 ---
@@ -47,8 +48,13 @@ const projects = await Promise.all(
       <div class="mx-auto w-full max-w-2xl space-y-6 border-b pb-12">
         <div class="flex items-start justify-between gap-5">
           <div class="flex min-w-0 flex-1 flex-col gap-4">
-            <p class="text-muted-foreground text-xs font-medium tracking-wide">
-              Payments, protocols & products
+            <p class="text-muted-foreground flex items-center gap-1.5 text-xs font-medium tracking-wide">
+              <BotIcon
+                className="size-3.5 shrink-0"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              Agentic Commerce
             </p>
             <h1 id="hero-heading">
               <BlurFadeText
@@ -66,7 +72,7 @@ const projects = await Promise.all(
           </div>
           <BlurFade delay={BLUR_FADE_DELAY} className="shrink-0">
             <img
-              src={DATA.avatarUrl}
+              src={avatar.src}
               alt="Vedant Anand"
               width={112}
               height={112}
@@ -102,6 +108,7 @@ const projects = await Promise.all(
             />
           </a>
         </BlurFade>
+        <X402Terminal />
       </div>
     </section>
     <section id="about" aria-labelledby="about-heading" class="space-y-4">
@@ -136,68 +143,6 @@ const projects = await Promise.all(
         protocol.
       </p>
     </section>
-    <section id="work" aria-labelledby="work-heading">
-      <div class="flex min-h-0 flex-col gap-y-4">
-        <BlurFade>
-          <h2 id="work-heading" class="text-2xl font-medium">
-            Experience
-          </h2>
-        </BlurFade>
-        {DATA.work.map((work) => (
-          <BlurFade>
-            <ResumeCard
-              client:load
-              logoUrl={work.logoUrl}
-              altText={work.company}
-              title={work.company}
-              subtitle={work.title}
-              href={work.href}
-              badges={work.badges}
-              period={`${work.start} – ${work.end ?? "Present"}`}
-              description={work.description}
-            />
-          </BlurFade>
-        ))}
-      </div>
-    </section>
-    <section id="education" aria-labelledby="education-heading">
-      <div class="flex min-h-0 flex-col gap-y-4">
-        <BlurFade>
-          <h2 id="education-heading" class="text-2xl font-medium">
-            Education
-          </h2>
-        </BlurFade>
-        {DATA.education.map((education) => (
-          <BlurFade>
-            <ResumeCard
-              client:load
-              href={education.href}
-              logoUrl={education.logoUrl}
-              altText={education.school}
-              title={education.school}
-              subtitle={education.degree}
-              period={`${education.start} – ${education.end}`}
-            />
-          </BlurFade>
-        ))}
-      </div>
-    </section>
-    <section id="skills" aria-labelledby="skills-heading">
-      <div class="flex min-h-0 flex-col gap-y-4">
-        <BlurFade>
-          <h2 id="skills-heading" class="text-2xl font-medium">
-            Toolkit
-          </h2>
-        </BlurFade>
-        <div class="flex flex-wrap gap-2">
-          {DATA.skills.map((skill) => (
-            <BlurFade>
-              <Badge className="px-2.5 py-1">{skill}</Badge>
-            </BlurFade>
-          ))}
-        </div>
-      </div>
-    </section>
     <section id="projects" aria-labelledby="projects-heading">
       <div class="w-full space-y-4 border-t pt-12">
         <BlurFade className="space-y-4">
@@ -226,25 +171,99 @@ const projects = await Promise.all(
             </a>
           </div>
         ) : (
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="space-y-4">
             {projects.map((project, id) => (
-              // The first project leads at full width, leaving a 2x2 grid.
-              <BlurFade className={id === 0 ? "sm:col-span-2" : undefined}>
-                <ProjectCard
-                  href={project.href}
-                  title={project.title}
-                  description={project.description}
-                  dates={project.dates}
-                  tags={project.technologies}
-                  image={project.preview?.src ?? project.image}
-                  imageSrcSet={project.preview?.srcSet.attribute}
-                  imageSizes={`(max-width: 639px) calc(100vw - 32px), ${id === 0 ? 624 : 300}px`}
-                  links={project.links}
-                />
-              </BlurFade>
+              <>
+                <BlurFade>
+                  <ProjectCard
+                    featured={id === 0}
+                    hue={project.hue}
+                    href={project.href}
+                    title={project.title}
+                    description={project.description}
+                    dates={project.dates}
+                    tags={project.technologies}
+                    image={project.preview.src}
+                    imageSrcSet={project.preview.srcSet.attribute}
+                    imageSizes={`(max-width: 639px) calc(100vw - 32px), ${id === 0 ? 558 : 224}px`}
+                    links={project.links}
+                  />
+                </BlurFade>
+                {/* The protocol work backs up Bags and its product, GTMmaxing. */}
+                {id === 1 && <Contributions />}
+              </>
             ))}
           </div>
         )}
+      </div>
+    </section>
+    <section id="work" aria-labelledby="work-heading" class="border-t pt-12">
+      <div class="flex min-h-0 flex-col gap-y-4">
+        <BlurFade>
+          <h2 id="work-heading" class="text-2xl font-medium">
+            Experience
+          </h2>
+        </BlurFade>
+        {work.map((role) => (
+          <BlurFade>
+            <ResumeCard
+              logo={role.logo}
+              title={role.company}
+              subtitle={role.title}
+              href={role.href}
+              badges={role.badges}
+              period={role.end ? `${role.start} – ${role.end}` : role.start}
+              description={role.description}
+              source={role.source}
+            />
+          </BlurFade>
+        ))}
+      </div>
+    </section>
+    <Hackathons />
+    <section id="education" aria-labelledby="education-heading">
+      <div class="flex min-h-0 flex-col gap-y-4">
+        <BlurFade>
+          <h2 id="education-heading" class="text-2xl font-medium">
+            Education
+          </h2>
+        </BlurFade>
+        {education.map((course) => (
+          <BlurFade>
+            <ResumeCard
+              logo={course.logo}
+              href={course.href}
+              title={course.school}
+              subtitle={course.degree}
+              period={`${course.start} – ${course.end}`}
+            />
+          </BlurFade>
+        ))}
+      </div>
+    </section>
+    <section id="skills" aria-labelledby="skills-heading">
+      <div class="flex min-h-0 flex-col gap-y-4">
+        <BlurFade>
+          <h2 id="skills-heading" class="text-2xl font-medium">
+            Toolkit
+          </h2>
+        </BlurFade>
+        <BlurFade>
+          <dl class="divide-y border-y text-sm">
+            {DATA.toolkit.map(({ group, skills }) => (
+              <div class="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[8rem_1fr]">
+                <dt class="text-muted-foreground">{group}</dt>
+                <dd>
+                  <ul class="flex flex-wrap gap-x-5 gap-y-1 font-medium">
+                    {skills.map((skill) => (
+                      <li>{skill}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </BlurFade>
       </div>
     </section>
     <BelowFoldSections />

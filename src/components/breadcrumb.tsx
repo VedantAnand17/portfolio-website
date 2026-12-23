@@ -41,9 +41,3 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
     </nav>
   );
 }
-
-export function BlogBreadcrumb({ title }: { title: string }) {
-  return (
-    <Breadcrumb items={[{ href: "/blog", label: "Blog" }, { label: title }]} />
-  );
-}

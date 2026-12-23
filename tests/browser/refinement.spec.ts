@@ -8,6 +8,9 @@ test("intro actions have distinct surfaces and comfortable touch targets", async
   await expect(hero.getByRole("heading", { level: 1 })).toHaveText(
     "Hi, I'm Vedant Anand"
   );
+  await expect(
+    hero.getByText("Agentic Commerce", { exact: true })
+  ).toBeVisible();
   const work = hero.getByRole("link", { name: "View work", exact: true });
   const email = hero.getByRole("link", { name: "Email me", exact: true });
   expect(
@@ -59,12 +62,9 @@ test("tooltips wait for intent then appear promptly across navigation", async ({
 }) => {
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await page.goto("/");
-  const details = page.getByRole("button", {
-    name: "Details for Timelock Protocol",
-    exact: true,
-  });
-  await details.click();
-  await expect(details).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByRole("button", { name: "Switch to dark theme" })
+  ).toBeEnabled();
   // Freeze browser time so a busy runner cannot overshoot the hover delay.
   await page.clock.pauseAt(new Date("2026-01-01T01:00:00Z"));
   const nav = page.getByRole("navigation", { name: "Main navigation" });
@@ -156,48 +156,6 @@ test("press feedback is subtle and reduced motion keeps controls still", async (
   ).toBe("none");
   await page.mouse.move(5, 5);
   await page.mouse.up();
-});
-
-test("keyboard disclosure reveals readable experience immediately", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const details = page.getByRole("button", {
-    name: "Details for Timelock Protocol",
-    exact: true,
-  });
-  await details.click();
-  await expect(details).toHaveAttribute("aria-expanded", "true");
-  await details.click();
-  await expect(details).toHaveAttribute("aria-expanded", "false");
-  await details.focus();
-  await page.keyboard.press("Space");
-  await expect(details).toHaveAttribute("aria-expanded", "true");
-  const state = await page.evaluate(() => {
-    const button = document.querySelector<HTMLButtonElement>(
-      'button[aria-label="Details for Timelock Protocol"]'
-    );
-    const panel = document.querySelector(
-      `#${CSS.escape(button?.getAttribute("aria-controls") || "missing")}`
-    );
-    const content = panel?.querySelector("p");
-    return {
-      opacity: content && getComputedStyle(content).opacity,
-      fullyVisible:
-        panel &&
-        [panel, ...panel.querySelectorAll("*")].every(
-          (element) => getComputedStyle(element).opacity === "1"
-        ),
-      animations: panel
-        ?.getAnimations({ subtree: true })
-        .filter((animation) => animation.playState === "running").length,
-    };
-  });
-  expect(state.opacity).toBe("1");
-  expect(state.fullyVisible).toBe(true);
-  expect(state.animations).toBe(0);
-  await page.keyboard.press("Space");
-  await expect(details).toHaveAttribute("aria-expanded", "false");
 });
 
 test("printing and scrolling back up never leave blank sections", async ({

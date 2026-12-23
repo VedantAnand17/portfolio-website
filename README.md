@@ -1,6 +1,6 @@
 # Vedant Anand's portfolio
 
-A personal portfolio and technical blog built with Astro 7, React 19 islands, TypeScript, and Tailwind CSS 4. Pages and articles are generated as HTML at build time. React hydrates the navigation, experience disclosures, and X embeds.
+A personal portfolio and technical blog built with Astro 7, React 19 islands, TypeScript, and Tailwind CSS 4. Pages and articles are generated as HTML at build time. React hydrates the navigation and the theme switch.
 
 ## Run locally
 
@@ -19,7 +19,8 @@ Open http://localhost:4321. For a local Cloudflare Worker preview, use `npm run 
 - `/llms.txt` and `/.well-known/llms.txt` are generated from those data files. Update `public/humans.txt` when profile facts change.
 - Add Markdown articles under `content/` with `.mdx` filenames. The renderer supports Markdown, not executable MDX components. Rebuild to publish content changes.
 - Frontmatter requires `title`, `publishedAt` (YYYY-MM-DD), and `summary`. Optional fields are `updatedAt` and `image` (a public asset path).
-- Start the article body at heading level 2; the page supplies the main title.
+- Start the article body at heading level 2; the page supplies the main title. Level 2 headings form the "On this page" list.
+- Name a code block's file with ` ```js title="quote.mjs" `. Without a title, its header shows the language.
 - Shared metadata, fonts, and analytics live in `src/layouts/layout.astro`; colors and article styles live in `src/styles/global.css`.
 - Set `PUBLIC_GA_ID` to override the default Google Analytics ID. The previous `NEXT_PUBLIC_GA_ID` is accepted during migration.
 

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import type { Element, Root } from "hast";
+import { toString } from "hast-util-to-string";
 import { rehypePrettyCode } from "rehype-pretty-code";
 import type { Theme } from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
@@ -73,21 +74,91 @@ function getMDXFiles(dir: string) {
   return fs.readdirSync(dir).filter((file) => path.extname(file) === ".mdx");
 }
 
-export async function markdownToHTML(markdown: string) {
-  const p = await unified()
+/** Gives every code block a header with its file name or language, and Copy. */
+function addCodeHeader(node: Root | Element) {
+  const children = node.children as Element[];
+  const pre = children.find((child) => child.tagName === "pre");
+  if (
+    pre &&
+    node.type === "element" &&
+    "data-rehype-pretty-code-figure" in node.properties
+  ) {
+    const caption = children.find((child) => child.tagName === "figcaption");
+    const label = caption
+      ? toString(caption)
+      : String(pre.properties["data-language"] ?? "");
+    node.children = [
+      {
+        type: "element",
+        tagName: "figcaption",
+        properties: {},
+        children: [
+          {
+            type: "element",
+            tagName: "span",
+            properties: {},
+            children: [{ type: "text", value: label }],
+          },
+          {
+            type: "element",
+            tagName: "button",
+            // The copy script shows the button once it works.
+            properties: { type: "button", hidden: true, "data-copy": "" },
+            children: [{ type: "text", value: "Copy" }],
+          },
+        ],
+      },
+      pre,
+    ];
+    return;
+  }
+  for (const child of children) {
+    if (child.type === "element") {
+      addCodeHeader(child);
+    }
+  }
+}
+
+function codeHeaders() {
+  return addCodeHeader;
+}
+
+function listHeadings() {
+  return (tree: Root, file: { data: Record<string, unknown> }) => {
+    file.data.headings = tree.children
+      .filter((node) => node.type === "element" && node.tagName === "h2")
+      .map((node) => ({
+        id: String((node as Element).properties.id),
+        text: toString(node),
+      }));
+  };
+}
+
+async function renderMarkdown(markdown: string) {
+  const file = await unified()
     .use(remarkParse)
     .use(remarkRehype)
     .use(rehypeSlug)
+    .use(listHeadings)
     .use(articleImages)
     .use(rehypePrettyCode, {
       // https://rehype-pretty.pages.dev/#usage
       theme: codeThemes,
       keepBackground: false,
     })
+    .use(codeHeaders)
     .use(rehypeStringify)
     .process(markdown);
 
-  return p.toString();
+  return {
+    headings: file.data.headings as { id: string; text: string }[],
+    html: file.toString(),
+  };
+}
+
+export async function markdownToHTML(markdown: string) {
+  const { html } = await renderMarkdown(markdown);
+  return html;
 }
 
 export function postPath(slug: string) {
@@ -132,15 +203,16 @@ export async function getPost(slug: string) {
     throw new TypeError(`Invalid article metadata: ${slug}`);
   }
   const rawContent = parts.groups.body;
-  const content = await markdownToHTML(rawContent);
+  const { headings, html } = await renderMarkdown(rawContent);
   return {
+    headings,
     metadata,
     readingMinutes: Math.max(
       1,
       Math.ceil(rawContent.trim().split(/\s+/).length / 200)
     ),
     slug,
-    source: content,
+    source: html,
   };
 }
 
@@ -158,6 +230,12 @@ async function getAllPosts(dir: string) {
   );
 }
 
+/** All articles, newest first. */
 export async function getBlogPosts() {
-  return getAllPosts(path.join(process.cwd(), "content"));
+  const posts = await getAllPosts(path.join(process.cwd(), "content"));
+  return posts.toSorted(
+    (a, b) =>
+      new Date(b.metadata.publishedAt).getTime() -
+      new Date(a.metadata.publishedAt).getTime()
+  );
 }

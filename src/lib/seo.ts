@@ -11,7 +11,7 @@ export const personStructuredData = {
   description: PROFILE.description,
   image: `${DATA.url}${DATA.avatarUrl}`,
   email: DATA.contact.email,
-  jobTitle: "x402 contributor and maintainer; Co-founder of Bags",
+  jobTitle: "x402 contributor and maintainer; Founder of Bags",
   homeLocation: { "@type": "Place", name: DATA.location },
   affiliation: DATA.education.map((education) => ({
     "@type": "EducationalOrganization",
@@ -31,7 +31,7 @@ export const personStructuredData = {
       "Agentic payments",
       "Google Summer of Code",
       "OWASP BLT",
-      ...DATA.skills,
+      ...DATA.toolkit.flatMap(({ skills }) => skills),
     ]),
   ],
   sameAs: PROFILE.socialProfiles.map((social) => social.url),

@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/layout.astro";
-import { BlogBreadcrumb } from "@/components/breadcrumb";
+import ArticleContents from "@/components/article-contents.astro";
+import { Breadcrumb } from "@/components/breadcrumb";
 import { JsonLd } from "@/components/structured-data";
 import { getBlogPosts, postPath } from "@/data/blog";
 import { PROFILE } from "@/data/profile";
@@ -9,12 +10,13 @@ import { formatDate } from "@/lib/utils";
 
 export async function getStaticPaths() {
   const posts = await getBlogPosts();
-  return posts.map((post) => ({
+  return posts.map((post, index) => ({
     params: { slug: encodeURIComponent(post.slug) },
-    props: { post },
+    // The oldest article leads back to the newest.
+    props: { post, next: posts[(index + 1) % posts.length] },
   }));
 }
-const { post } = Astro.props;
+const { post, next } = Astro.props;
 const canonical = `${DATA.url}${postPath(post.slug)}`;
 const image = post.metadata.image
   ? `${DATA.url}${post.metadata.image}`
@@ -31,8 +33,8 @@ const image = post.metadata.image
   publishedAt={post.metadata.publishedAt}
   updatedAt={post.metadata.updatedAt}
 >
-  <main id="main-content" tabindex="-1">
-    <BlogBreadcrumb title={post.metadata.title} />
+  <main id="main-content" tabindex="-1" class="relative">
+    <Breadcrumb items={[{ href: "/blog", label: "Blog" }]} />
     <JsonLd
       data={{
         "@context": "https://schema.org",
@@ -83,6 +85,27 @@ const image = post.metadata.image
         </>
       )}
     </p>
+    {post.headings.length > 1 && <ArticleContents headings={post.headings} />}
     <article class="prose prose-headings:font-medium" set:html={post.source} />
+    <footer class="mt-12 space-y-6 border-t pt-8">
+      <a
+        class="hover:bg-muted block space-y-1 rounded-xl border p-5"
+        href={postPath(next.slug)}
+      >
+        <span class="text-muted-foreground block text-sm">Next article</span>
+        <span class="font-display block text-lg font-medium [overflow-wrap:anywhere]">
+          {next.metadata.title}
+        </span>
+      </a>
+      <p class="text-muted-foreground text-sm">
+        Questions or corrections?{" "}
+        <a
+          href={`mailto:${DATA.contact.email}`}
+          class="text-link underline underline-offset-4"
+        >
+          Email me
+        </a>
+      </p>
+    </footer>
   </main>
 </Layout>

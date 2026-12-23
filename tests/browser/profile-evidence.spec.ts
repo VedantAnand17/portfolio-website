@@ -70,8 +70,19 @@ test("hackathons lead with the ETHGlobal Mumbai win and its showcase", async ({
   await page.goto("/");
   const hackathons = page.locator("#hackathons");
   const firstEntry = hackathons.locator("li").first();
-  await expect(firstEntry).toContainText("ETHGlobal Mumbai 2026 (Winner)");
-  await expect(firstEntry).toContainText("GTMmaxing");
+  const summary = firstEntry.locator("summary");
+  await expect(summary).toContainText("ETHGlobal Mumbai 2026");
+  await expect(summary).toContainText("Uniswap and Arc Studio prizes");
+  await expect(summary).toContainText("GTMmaxing");
+  // The story and its links stay folded until asked for.
+  const story = firstEntry.getByText(/one account and credit balance/);
+  await expect(story).toBeHidden();
+  await summary.click();
+  await expect(story).toBeVisible();
+  await expect(firstEntry.getByRole("link")).toHaveText([
+    "Showcase",
+    "Website",
+  ]);
   await expect(
     firstEntry.locator(
       'a[href="https://ethglobal.com/showcase/gtmmaxing-com-b61fq"]'
@@ -87,5 +98,4 @@ test("posts section leads with the ETHGlobal Mumbai win tweet", async ({
   await expect(
     posts.locator('a[href$="/status/2119469968970625032"]').first()
   ).toBeAttached();
-  await expect(posts).not.toContainText("from June 2025");
 });

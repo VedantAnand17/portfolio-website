@@ -40,8 +40,56 @@ export const DATA = {
     },
     tel: "+917901982476",
   },
+  contributions: {
+    title: "x402 protocol contributions",
+    href: "https://github.com/x402-foundation/x402/pulls?q=is%3Apr+author%3AVedantAnand17+is%3Amerged",
+    dates: "December 2025 – September 2026",
+    description:
+      "Role: Contributor. Four merged pull requests to x402, the open protocol for paying over HTTP.",
+    // Problems and fixes summarize each pull request's own description.
+    pullRequests: [
+      {
+        number: 3051,
+        href: "https://github.com/x402-foundation/x402/pull/3051",
+        title: "Unregistered scheme guard",
+        area: "TypeScript",
+        merged: "2026-09-01",
+        problem:
+          "A server with no payment scheme registered asked for payment but offered no way to pay.",
+        fix: "It now throws a clear configuration error. I updated tests across Express, Fastify, Hono, and Next.",
+      },
+      {
+        number: 2344,
+        href: "https://github.com/x402-foundation/x402/pull/2344",
+        title: "EIP-2612 permit tests",
+        area: "Python",
+        merged: "2026-05-26",
+        problem:
+          "The function that signs gas-sponsoring permits had no direct unit tests.",
+        fix: "Five tests now check the signing domain, nonce, message fields, and spender.",
+      },
+      {
+        number: 2278,
+        href: "https://github.com/x402-foundation/x402/pull/2278",
+        title: "ERC-20 gas constants",
+        area: "Python",
+        merged: "2026-05-13",
+        problem: "Default gas fees were hardcoded numbers in the client.",
+        fix: "Named constants now match the TypeScript SDK, with the first unit tests for approval signing.",
+      },
+      {
+        number: 731,
+        href: "https://github.com/x402-foundation/x402/pull/731",
+        title: "Extensions docs",
+        area: "Documentation",
+        merged: "2025-12-09",
+        problem: "The extensions package had minimal documentation.",
+        fix: "I added examples for each HTTP method, an API reference, and troubleshooting.",
+      },
+    ],
+  },
   description:
-    "Co-founder of Bags, x402 contributor and maintainer. I build payment infrastructure for AI agents with TypeScript and Solidity.",
+    "Founder of Bags, x402 contributor and maintainer. I build payment infrastructure for AI agents with TypeScript and Solidity.",
   education: [
     {
       school: "Thapar Institute of Engineering and Technology",
@@ -57,27 +105,31 @@ export const DATA = {
   ],
   hackathons: [
     {
-      title: "ETHGlobal Mumbai 2026 (Winner)",
+      title: "ETHGlobal Mumbai 2026",
+      result: "Uniswap and Arc Studio prizes",
+      project: "GTMmaxing",
+      won: true,
       dates: "5–7 November 2026",
       location: "Mumbai, India",
       description:
-        "Won at ETHGlobal Mumbai with GTMmaxing.com, taking the Uniswap Foundation - Build with Uniswap prize and the Arc Studio Continuity Track: Bring Your Project to Arc. GTMmaxing is an OpenRouter for GTM tools: one account and credit balance that lets people and AI agents use contact enrichment, lead lists, web research, and social listening from the browser, MCP, CLI, or API. At the event we added agent payments from their own wallets through Uniswap, a public ENS-based kill switch to stop an agent's paid work, and USDC checkout on Arc.",
+        "Won the Uniswap Foundation's Build with Uniswap prize and Arc Studio's Continuity Track with GTMmaxing, one account and credit balance for GTM tools that people and AI agents share. At the event we added agent payments through Uniswap, an ENS-based kill switch, and USDC checkout on Arc.",
       image: "/ethglobal.png",
       links: [
         {
           title: "Showcase",
           href: "https://ethglobal.com/showcase/gtmmaxing-com-b61fq",
-          icon: <Icons.globe className="size-4" />,
         },
         {
           title: "Website",
           href: "https://gtmmaxing.com/",
-          icon: <Icons.globe className="size-4" />,
         },
       ],
     },
     {
-      title: "ETH HackMoney 2026 (Winner)",
+      title: "ETH HackMoney 2026",
+      result: "ENS track winner",
+      project: "nyx",
+      won: true,
       dates: "12 February 2026",
       location: "Remote",
       description:
@@ -87,12 +139,13 @@ export const DATA = {
         {
           title: "Website",
           href: "https://ethglobal.com/showcase/nyx-byzxt",
-          icon: <Icons.globe className="size-4" />,
         },
       ],
     },
     {
-      title: "x402 Build Onchain (Winner)",
+      title: "x402 Build Onchain",
+      result: "Winner",
+      won: true,
       dates: "13 January 2026",
       location: "Remote",
       description:
@@ -101,7 +154,9 @@ export const DATA = {
       links: [],
     },
     {
-      title: "Smart India Hackathon (Waitlisted)",
+      title: "Smart India Hackathon",
+      result: "Waitlisted for the finals",
+      won: false,
       dates: "12–13 December 2024",
       location: "Bhubaneswar, Odisha",
       description:
@@ -110,7 +165,9 @@ export const DATA = {
       links: [],
     },
     {
-      title: "Syrinx (CTF Winner)",
+      title: "Syrinx",
+      result: "CTF winner",
+      won: true,
       dates: "25–26 July 2024",
       location: "Remote",
       description: "Won the CTF by solving several cybersecurity challenges.",
@@ -119,17 +176,19 @@ export const DATA = {
     },
     {
       title: "HackOWASP Intra",
+      won: false,
       dates: "13–14 July 2024",
       location: "Remote",
       description:
         "Built a web application with TIET college information and study resources.",
-      icon: "public",
       image: "/hacko.webp",
       logoLightBg: true,
       links: [],
     },
     {
-      title: "Hacklipse (Winner)",
+      title: "Hacklipse",
+      result: "Winner",
+      won: true,
       dates: "6–7 April 2024",
       location: "TIET, Patiala",
       description:
@@ -139,6 +198,7 @@ export const DATA = {
     },
     {
       title: "HackTU 6.0",
+      won: false,
       dates: "7–9 February 2024",
       location: "TIET, Patiala",
       description:
@@ -158,11 +218,12 @@ export const DATA = {
   projects: [
     {
       title: "Bags - pay-per-call APIs for AI agents",
+      hue: 255,
       href: "https://www.getbags.app/",
       dates: "February 2026 – Present",
       active: true,
       description:
-        "Role: Co-founder. Built x402 payment APIs for AI agents with USDC verification, payment records, and tax invoices. Supported by Founders Inc., Canopy, and Superteam.",
+        "Role: Founder. Built x402 payment APIs for AI agents with USDC verification, payment records, and tax invoices. Supported by Founders Inc., Canopy, and Superteam.",
       technologies: [
         "x402",
         "Agentic Commerce",
@@ -182,47 +243,33 @@ export const DATA = {
       image: "/baglanding.png",
     },
     {
-      title: "x402 protocol contributions",
-      href: "https://github.com/x402-foundation/x402/pulls?q=is%3Apr+author%3AVedantAnand17+is%3Amerged",
-      dates: "December 2025 – September 2026",
+      title: "GTMmaxing - GTM tools for AI agents",
+      hue: 210,
+      href: "https://gtmmaxing.com/",
+      dates: "September 2026 – Present",
       active: true,
       description:
-        "Role: Contributor. Four merged pull requests to x402: payment-scheme validation, EIP-2612 permit tests, ERC-20 gas constants, and extension documentation.",
+        "Role: Founder. One credit balance for go-to-market tools, used in the browser or by AI agents over MCP. A Bags product that won two prizes at ETHGlobal Mumbai 2026.",
       technologies: [
+        "MCP",
         "x402",
-        "Agentic Payments",
-        "EIP-2612",
-        "Permit2",
-        "Python",
+        "Cloudflare Workers",
+        "Astro",
+        "React",
         "TypeScript",
-        "Open Source",
       ],
       links: [
         {
-          type: "PR #3051 - Unregistered scheme guard",
-          label: "PR #3051",
-          href: "https://github.com/x402-foundation/x402/pull/3051",
-        },
-        {
-          type: "PR #2344 - EIP-2612 permit tests",
-          label: "PR #2344",
-          href: "https://github.com/x402-foundation/x402/pull/2344",
-        },
-        {
-          type: "PR #2278 - ERC-20 gas constants",
-          label: "PR #2278",
-          href: "https://github.com/x402-foundation/x402/pull/2278",
-        },
-        {
-          type: "PR #731 - extensions docs",
-          label: "PR #731",
-          href: "https://github.com/x402-foundation/x402/pull/731",
+          type: "Website",
+          href: "https://gtmmaxing.com/",
+          icon: <Icons.globe className="size-4" />,
         },
       ],
-      image: "/x402.png",
+      image: "/gtmmaxing.png",
     },
     {
       title: "AgentPay",
+      hue: 155,
       href: "https://agentpay.vedant-dev.com/",
       dates: "November 2025 – December 2025",
       active: true,
@@ -255,6 +302,7 @@ export const DATA = {
     },
     {
       title: "Timelock Protocol",
+      hue: 300,
       href: "https://timelock.trade",
       dates: "June 2025 – February 2026",
       active: true,
@@ -285,6 +333,7 @@ export const DATA = {
     },
     {
       title: "VeriDoc",
+      hue: 60,
       href: "https://veri-doc.vercel.app/",
       dates: "May 2025 – Present",
       active: true,
@@ -314,47 +363,29 @@ export const DATA = {
       image: "/veridoc.png",
     },
   ],
-  skills: [
-    "x402",
-    "Agentic Payments",
-    "Stablecoin Payments (USDC)",
-    "Solidity",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Node.js",
-    "Rust",
-    "Foundry",
-    "Docker",
-    "C++",
-    "C",
-    "Git & GitHub",
-    "Zero-Knowledge Proofs",
+  toolkit: [
+    {
+      group: "Payments",
+      skills: ["x402", "Agentic Payments", "Stablecoin Payments (USDC)"],
+    },
+    {
+      group: "Contracts",
+      skills: ["Solidity", "Foundry", "Zero-Knowledge Proofs"],
+    },
+    { group: "Web", skills: ["TypeScript", "React", "Next.js", "Node.js"] },
+    { group: "Systems", skills: ["Rust", "C++", "C"] },
+    { group: "Tools", skills: ["Docker", "Git & GitHub"] },
   ],
   summary:
-    "I'm Vedant Anand, co-founder of [Bags](https://www.getbags.app/) and an x402 contributor and maintainer. I build agentic commerce infrastructure: payment APIs that let AI agents pay per request in USDC. My work spans full-stack TypeScript and Solidity smart contracts.\n\nI mentored OWASP BLT contributors in Google Summer of Code 2026. I study Electrical and Computer Engineering at Thapar Institute and expect to graduate in 2027.",
-  tweets: [
-    {
-      id: "2119469968970625032",
-      title: "Won at ETHGlobal Mumbai",
-    },
-    {
-      id: "1935588888300359901",
-      title: "Learning Journey",
-    },
-    {
-      id: "1935947881854144596",
-      title: "Learning Journey",
-    },
-    {
-      id: "1936304583573172396",
-      title: "Learning Journey",
-    },
-    {
-      id: "1936688020695949350",
-      title: "Learning Journey",
-    },
-  ],
+    "I'm Vedant Anand, founder of [Bags](https://www.getbags.app/) and an x402 contributor and maintainer. I build agentic commerce infrastructure: payment APIs that let AI agents pay per request in USDC. My work spans full-stack TypeScript and Solidity smart contracts.\n\nI won the Uniswap Foundation and Arc Studio prizes at ETHGlobal Mumbai 2026. I mentored OWASP BLT contributors in Google Summer of Code 2026. I study Electrical and Computer Engineering at Thapar Institute and expect to graduate in 2027.",
+  featuredPost: {
+    date: "2026-11-08",
+    // Quoted from the post.
+    excerpt:
+      "50+ Unslept hours, pitching @ETHGlobal members, participants, sponsors, taking feedbacks",
+    title: "Won at ETHGlobal Mumbai",
+    url: "https://x.com/vedantsx/status/2119469968970625032",
+  },
   url: "https://www.vedant-dev.com",
   work: [
     {
@@ -374,13 +405,28 @@ export const DATA = {
       company: "Bags",
       href: "https://getbags.app",
       badges: ["x402"],
-      title: "Co-Founder",
+      title: "Founder",
       logoUrl: "/baglogo.png",
       altText: "Bags logo - agentic commerce and x402 payments platform",
       start: "February 2026",
       end: "Present",
       description:
-        "Co-founded Bags and built infrastructure for payment APIs over x402. Bags is supported by Founders Inc., Canopy, and Superteam.",
+        "Founded Bags and built infrastructure for payment APIs over x402. Bags is supported by Founders Inc., Canopy, and Superteam.",
+    },
+    {
+      company: "Canopy by Founders Inc.",
+      href: "https://founders.inc/canopy",
+      badges: [],
+      title: "Accepted, Canopy Online",
+      logoUrl: "/foundersinc.png",
+      altText: "Founders Inc. logo - Canopy builder program",
+      start: "April 2026",
+      description:
+        "Selected for Canopy, a five-week program for builders run by Founders Inc.",
+      source: {
+        title: "Acceptance post on X",
+        href: "https://x.com/Vedantsx/status/2043031296813994154",
+      },
     },
     {
       company: "Timelock Protocol",

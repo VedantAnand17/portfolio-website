@@ -82,6 +82,7 @@
     --border: hsl(var(--foreground) / 0.08);
     --ring: 240 6% 6%;
     --link: #1d4ed8;
+    --success: #15803d;
 
     --radius: 0.625rem;
   }
@@ -102,12 +103,17 @@
 
     --ring: 240 5% 84%;
     --link: #93c5fd;
+    --success: #86efac;
   }
 }
 
 @layer base {
   * {
     @apply border-border;
+  }
+  html {
+    /* Keeps focused links clear of the floating dock. */
+    scroll-padding-bottom: 6rem;
   }
   body {
     @apply bg-background text-foreground;
@@ -129,7 +135,8 @@
     scroll-margin-top: 24px;
   }
   a:focus-visible,
-  button:focus-visible {
+  button:focus-visible,
+  summary:focus-visible {
     outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
   }
@@ -137,6 +144,23 @@
 
 pre {
   @apply overflow-x-auto rounded-lg !px-0 py-4;
+}
+
+/* The header added to each code block in src/data/blog.ts. */
+[data-rehype-pretty-code-figure] {
+  @apply bg-muted overflow-hidden rounded-lg;
+}
+[data-rehype-pretty-code-figure] figcaption {
+  @apply text-muted-foreground m-0 flex min-h-11 items-center justify-between gap-4 border-b pl-4 font-mono text-xs;
+}
+[data-rehype-pretty-code-figure] figcaption button {
+  @apply hover:text-foreground min-h-11 min-w-20 cursor-pointer px-4 text-right font-sans font-medium;
+}
+[data-rehype-pretty-code-figure] figcaption button:focus-visible {
+  outline-offset: -4px;
+}
+[data-rehype-pretty-code-figure] pre {
+  @apply m-0 rounded-none;
 }
 
 pre [data-line] {
@@ -241,6 +265,68 @@ code > [data-line]::before {
   .blur-fade {
     animation: portfolio-reveal 0.24s var(--ease-out) var(--reveal-delay, 0.08s)
       backwards;
+  }
+}
+
+/* The steps of the x402 example appear one after another, once. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .terminal > li {
+    animation: portfolio-reveal 0.24s var(--ease-out)
+      calc(0.4s + var(--step) * 0.5s) backwards;
+  }
+}
+.terminal [data-tone="ask"] {
+  color: var(--link);
+}
+.terminal [data-tone="ok"] {
+  color: var(--success);
+}
+
+/* A soft backdrop that keeps dark screenshots off the card edges. */
+.project-stage {
+  --stage-l: 95%;
+  --stage-c: 0.025;
+  background:
+    radial-gradient(
+      at 15% 10%,
+      oklch(var(--stage-l) var(--stage-c) calc(var(--stage-hue) - 45)),
+      transparent 60%
+    ),
+    radial-gradient(
+      at 90% 90%,
+      oklch(var(--stage-l) var(--stage-c) calc(var(--stage-hue) + 45)),
+      transparent 60%
+    ),
+    oklch(
+      calc(var(--stage-l) - 4%) calc(var(--stage-c) + 0.02) var(--stage-hue)
+    );
+}
+.dark .project-stage {
+  --stage-l: 34%;
+  --stage-c: 0.03;
+}
+
+/* Page text fades out before it reaches the floating dock. */
+.dock-fade {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 20;
+  height: calc(8rem + env(safe-area-inset-bottom));
+  pointer-events: none;
+  background: hsl(var(--background));
+  mask-image: linear-gradient(
+    to top,
+    #000 45%,
+    rgb(0 0 0 / 0.86) 56%,
+    rgb(0 0 0 / 0.54) 69%,
+    rgb(0 0 0 / 0.2) 84%,
+    rgb(0 0 0 / 0.05) 93%,
+    transparent
+  );
+}
+@media print {
+  .dock-fade {
+    display: none;
   }
 }
 

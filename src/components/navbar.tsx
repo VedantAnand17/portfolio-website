@@ -24,13 +24,38 @@ const items = [
   { label: "Contact", href: "/#contact", icon: SendIcon },
 ];
 
+/** The dock item for the section that crosses the middle of the screen. */
+function currentHref() {
+  const atEnd =
+    window.scrollY > 0 &&
+    window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 2;
+  if (atEnd) {
+    return "/#contact";
+  }
+  const reached = ["contact", "projects"].find((id) => {
+    const section = document.querySelector(`#${id}`);
+    return (
+      section && section.getBoundingClientRect().top <= window.innerHeight / 2
+    );
+  });
+  return reached ? `/#${reached}` : "/";
+}
+
 export default function Navbar({ pathname }: { pathname: string }) {
-  const [hash, setHash] = useState("");
+  const [homeHref, setHomeHref] = useState("/");
   useEffect(() => {
-    const update = () => setHash(window.location.hash);
+    if (pathname !== "/") {
+      return;
+    }
+    const update = () => setHomeHref(currentHref());
     update();
-    window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
   }, [pathname]);
   return (
     <nav
@@ -43,33 +68,30 @@ export default function Navbar({ pathname }: { pathname: string }) {
           const active =
             item.href === "/blog"
               ? pathname === "/blog" || pathname.startsWith("/blog/")
-              : pathname === "/" && item.href === `/${hash}`;
+              : pathname === "/" && item.href === homeHref;
           let current: "location" | "page" | undefined;
           if (active) {
             current = item.href.includes("#") ? "location" : "page";
           }
           return (
-            <DockIcon key={item.href}>
+            <DockIcon key={item.href} className="h-12 w-13 sm:size-11">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <a
                     aria-label={item.label}
                     href={item.href}
-                    onClick={() =>
-                      setHash(
-                        item.href.split("#")[1]
-                          ? `#${item.href.split("#")[1]}`
-                          : ""
-                      )
-                    }
                     aria-current={current}
-                    className={`pressable inline-flex size-full min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg ${active ? "bg-foreground/8 text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                    className={`pressable inline-flex size-full min-h-11 min-w-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg ${active ? "bg-foreground/8 text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
                   >
                     <item.icon
                       className="size-4"
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
+                    {/* Touch screens have no tooltip to name the icon. */}
+                    <span className="text-[11px] leading-none font-medium sm:hidden">
+                      {item.label}
+                    </span>
                   </a>
                 </TooltipTrigger>
                 <TooltipContent>{item.label}</TooltipContent>

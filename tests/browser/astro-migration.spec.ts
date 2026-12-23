@@ -4,7 +4,7 @@ test("static hackathon cards retain their logo images without hydration", async 
   page,
 }) => {
   await page.goto("/");
-  const logos = page.locator('#hackathons img[src="/ethglobal.png"]');
+  const logos = page.locator('#hackathons img[src*="ethglobal"]');
   await expect(logos).toHaveCount(2);
   const logo = logos.first();
   await logo.scrollIntoViewIfNeeded();
@@ -62,12 +62,6 @@ test("island buttons wait for hydration instead of accepting inactive clicks", a
   await page.goto("/");
   await expect(
     page.getByRole("button", { name: "Switch to dark theme" })
-  ).toBeDisabled();
-  await expect(
-    page.getByRole("button", {
-      name: "Details for Timelock Protocol",
-      exact: true,
-    })
   ).toBeDisabled();
   await context.close();
 });

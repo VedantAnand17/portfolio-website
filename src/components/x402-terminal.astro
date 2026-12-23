@@ -1,0 +1,29 @@
+---
+// The header names follow x402 version 2.
+const steps = [
+  { from: "agent", text: "GET /market-data" },
+  { from: "api", text: "402 Payment Required", note: "0.01 USDC", tone: "ask" },
+  { from: "agent", text: "Sign the payment", note: "0.01 USDC" },
+  { from: "agent", text: "GET /market-data", note: "+ PAYMENT-SIGNATURE" },
+  { from: "api", text: "200 OK", note: "paid, data returned", tone: "ok" },
+];
+---
+
+<figure class="bg-muted/40 rounded-xl border">
+  <figcaption class="text-muted-foreground border-b px-4 py-2.5 text-xs">
+    Example: an AI agent pays for one API call over x402
+  </figcaption>
+  <ol class="terminal space-y-2 p-4 font-mono text-xs leading-relaxed sm:text-[13px]">
+    {steps.map(({ from, text, note, tone }, index) => (
+      <li class="flex gap-3" style={{ "--step": index }}>
+        <span class="text-muted-foreground w-10 shrink-0">{from}</span>
+        <span class="flex min-w-0 flex-wrap gap-x-3">
+          <span class="font-medium" data-tone={tone}>
+            {text}
+          </span>
+          {note && <span class="text-muted-foreground">{note}</span>}
+        </span>
+      </li>
+    ))}
+  </ol>
+</figure>
