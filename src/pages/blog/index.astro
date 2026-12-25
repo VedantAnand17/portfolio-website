@@ -1,9 +1,9 @@
 ---
 import Layout from "@/layouts/layout.astro";
-import { getBlogPosts, postPath } from "@/data/blog";
+import { getBlogPostSummaries, postPath } from "@/data/blog";
 import { formatDate } from "@/lib/utils";
 
-const posts = await getBlogPosts();
+const posts = getBlogPostSummaries();
 ---
 
 <Layout
