@@ -165,7 +165,7 @@ export function postPath(slug: string) {
   return `/blog/${encodeURIComponent(slug)}`;
 }
 
-export async function getPost(slug: string) {
+function readPost(slug: string) {
   const filename = `${slug}.mdx`;
   if (
     slug === "." ||
@@ -202,40 +202,52 @@ export async function getPost(slug: string) {
   ) {
     throw new TypeError(`Invalid article metadata: ${slug}`);
   }
-  const rawContent = parts.groups.body;
-  const { headings, html } = await renderMarkdown(rawContent);
+  const markdown = parts.groups.body;
   return {
-    headings,
-    metadata,
-    readingMinutes: Math.max(
-      1,
-      Math.ceil(rawContent.trim().split(/\s+/).length / 200)
-    ),
-    slug,
-    source: html,
+    markdown,
+    summary: {
+      metadata,
+      readingMinutes: Math.max(
+        1,
+        Math.ceil(markdown.trim().split(/\s+/).length / 200)
+      ),
+      slug,
+    },
   };
 }
 
-async function getAllPosts(dir: string) {
-  const mdxFiles = getMDXFiles(dir);
-  return Promise.all(
-    mdxFiles.map(async (file) => {
-      const slug = path.basename(file, path.extname(file));
-      const post = await getPost(slug);
-      if (!post) {
-        throw new Error(`Missing article: ${slug}`);
-      }
-      return post;
-    })
+async function renderPost(post: NonNullable<ReturnType<typeof readPost>>) {
+  const { headings, html } = await renderMarkdown(post.markdown);
+  return { ...post.summary, headings, source: html };
+}
+
+export async function getPost(slug: string) {
+  const post = readPost(slug);
+  return post ? renderPost(post) : null;
+}
+
+/** Read the current articles in publication order, newest first. */
+function readBlogPosts() {
+  const files = getMDXFiles(path.join(process.cwd(), "content"));
+  const posts = files.map((file) => {
+    const slug = path.basename(file, path.extname(file));
+    const post = readPost(slug);
+    if (!post) {
+      throw new Error(`Missing article: ${slug}`);
+    }
+    return post;
+  });
+  return posts.toSorted(
+    (a, b) =>
+      new Date(b.summary.metadata.publishedAt).getTime() -
+      new Date(a.summary.metadata.publishedAt).getTime()
   );
 }
 
-/** All articles, newest first. */
+export function getBlogPostSummaries() {
+  return readBlogPosts().map((post) => post.summary);
+}
+
 export async function getBlogPosts() {
-  const posts = await getAllPosts(path.join(process.cwd(), "content"));
-  return posts.toSorted(
-    (a, b) =>
-      new Date(b.metadata.publishedAt).getTime() -
-      new Date(a.metadata.publishedAt).getTime()
-  );
+  return Promise.all(readBlogPosts().map(renderPost));
 }

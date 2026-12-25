@@ -1,9 +1,9 @@
-import { getBlogPosts, postPath } from "@/data/blog";
+import { getBlogPostSummaries, postPath } from "@/data/blog";
 import { PROFILE } from "@/data/profile";
 import { DATA } from "@/data/resume";
 
-export async function GET() {
-  const posts = await getBlogPosts();
+export function GET() {
+  const posts = getBlogPostSummaries();
   const projects = DATA.projects
     .map((project) => {
       const links = project.links

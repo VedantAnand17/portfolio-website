@@ -1,12 +1,11 @@
-import { getBlogPosts, postPath } from "@/data/blog";
+import { getBlogPostSummaries, postPath } from "@/data/blog";
 import { PROFILE } from "@/data/profile";
 import { DATA } from "@/data/resume";
 
-async function sitemap() {
+function sitemap() {
   const baseUrl = DATA.url;
 
-  // Get all blog posts
-  const posts = await getBlogPosts();
+  const posts = getBlogPostSummaries();
 
   // Static pages
   const staticPages = [
@@ -58,8 +57,8 @@ const escape = (value: string) =>
     .replaceAll("<", "&lt;")
     .replaceAll('"', "&quot;");
 
-export async function GET() {
-  const entries = await sitemap();
+export function GET() {
+  const entries = sitemap();
 
   return new Response(
     `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.map((entry) => `<url><loc>${escape(entry.url)}</loc><lastmod>${entry.lastModified.toISOString()}</lastmod><changefreq>${entry.changeFrequency}</changefreq><priority>${entry.priority}</priority></url>`).join("")}</urlset>`,
